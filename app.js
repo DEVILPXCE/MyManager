@@ -4,7 +4,7 @@ const CAP = { body: 10, brain: 12, mood: 10 };      // 每天上限：一格 = 1
 const PER_BOX = { body: 1, brain: 1, mood: 1 };     // 打分 1 格 = 1 点
 const STATS = [['body', '体力'], ['brain', '脑力'], ['mood', '心情']];
 const STAT_COL = { body: '#e4572e', brain: '#3a86c8', mood: '#e0457b' };
-const CAT_COL = { work: '#f5b942', fun: '#f29bbd', move: '#5f9fe0', home: '#d2b083', rest: '#7cc46a' };
+const CAT_COL = { work: '#f5b942', fun: '#f29bbd', move: '#5f9fe0', home: '#d2b083', rest: '#8fbf4a' };
 const CAT_NAME = { work: '工作学习', fun: '娱乐', move: '运动', home: '家务', rest: '恢复' };
 const byNo = Object.fromEntries(CARDS.map(c => [c.no, c]));
 const $ = s => document.querySelector(s);
@@ -76,7 +76,8 @@ function ranked() {
   for (const c of CARDS) {
     if (c.manualOnly) continue;
     if (c.gate > st.mood) continue;                 // 心情不够付门槛
-    if (h >= 22 && c.noLate) continue;              // 晚上十点后不出门、不健身
+    if ((h >= 22 || h < 6) && c.noLate) continue;   // 晚上十点到早上六点不出门、不健身
+    if (c.hours) { const [a, b] = c.hours; const on = a < b ? (h >= a && h < b) : (h >= a || h < b); if (!on) continue; } // 限时段的卡
     let s = 0;
     for (const [k] of STATS) {
       s += w(k) * c.d[k] * norm[k];
@@ -85,7 +86,8 @@ function ranked() {
     }
     s -= w('mood') * c.gate * norm.mood * 0.4;       // 门槛本身也是成本
     if (c.meal && !mealNote(h)) continue;           // 不在饭点附近，不推做饭
-    if (c.meal) s += 35;                             // 饭点附近优先推做饭
+    if (c.meal) s += 500;                            // 饭点附近优先推做饭
+    if (c.bedtime) s += 1000;                        // 该睡了：睡够觉排第一
     out.push({ c, s });
   }
   return out.sort((a, b) => b.s - a.s).map(x => x.c);
@@ -313,6 +315,16 @@ document.addEventListener('touchend', e => {
   lastTap = { t: now, x: p.clientX, y: p.clientY };
 }, { passive: false });
 document.addEventListener('touchmove', e => { if (!e.target.closest('.cal, #overlay-body')) e.preventDefault(); }, { passive: false });
+
+// ---------- 屏幕高度：主屏幕模式下用整块屏幕的高度 ----------
+function fitHeight() {
+  const portrait = window.innerHeight >= window.innerWidth;
+  const h = (navigator.standalone && portrait) ? Math.max(screen.height, window.innerHeight) : window.innerHeight;
+  document.documentElement.style.setProperty('--app-h', h + 'px');
+}
+fitHeight();
+window.addEventListener('resize', fitHeight);
+window.addEventListener('orientationchange', () => setTimeout(fitHeight, 200));
 
 // ---------- start ----------
 window.addEventListener('resize', () => { if (!$('#s-draw').hidden) renderHand(); });

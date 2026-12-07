@@ -39,12 +39,13 @@ const THEMES={
  fun:{bg:'#fbd9e6',a:'#f29bbd',b:'#f5b2cc',deep:'#d45a8a',txt:'#93345c'},
  move:{bg:'#d3e6f7',a:'#86b8e6',b:'#a2c9ec',deep:'#3f7fc0',txt:'#245b91'},
  home:{bg:'#ecd9b8',a:'#d2b083',b:'#dcbf95',deep:'#a77c52',txt:'#6b4e33'},
- rest:{bg:'#d6efc7',a:'#8fcf7a',b:'#a8db95',deep:'#4f9a3e',txt:'#336b27'},
+ rest:{bg:'#cfe3a0',a:'#9fc75c',b:'#b2d472',deep:'#5e8f2a',txt:'#3f6a1a'},
 };
 
 // ================= 卡牌数据（改数值只改这里） =================
 // d: 做完后的变化 体力/脑力/心情；gate: 启动门槛（先扣的心情，0=没有）
 // noLate: 晚上 10 点以后不推荐；manualOnly: 不出现在推荐里，只能手动记
+// hours: [开始, 结束] 只在这个时间段推荐（可跨午夜）；bedtime: 到点了排第一
 const CARD_DATA=[
  {no:'01',t:'work',cat:'工作学习',name:'工作',sub:'与一些烦人的 social',art:'head',gate:0,d:{body:-3,brain:-10,mood:-8},fl:'“今天也活下来了。”',manualOnly:true},
  {no:'02',t:'work',cat:'工作学习',name:'自学',sub:'练技能 · 做项目',art:'book',gate:4,d:{body:-2,brain:-12,mood:5},fl:'“经验值获得中。”'},
@@ -55,7 +56,39 @@ const CARD_DATA=[
  {no:'07',t:'home',cat:'家务',name:'收拾厨房',sub:'洗碗 · 擦台面 · 收垃圾',art:'bowls',gate:3,d:{body:-3,brain:0,mood:1},fl:'“厨房亮晶晶。”'},
  {no:'08',t:'home',cat:'家务',name:'出门倒垃圾',sub:'最难的一步是开门',art:'bin',gate:5,d:{body:0,brain:0,mood:2},fl:'“千万别攒太久。”',noLate:true},
  {no:'09',t:'home',cat:'家务',name:'吸地',sub:'客厅 · 厨房',art:'broom',gate:0,d:{body:-1,brain:0,mood:1},fl:'“顺手的事。”'},
+ {no:'10',t:'home',cat:'家务',name:'滚筒启动',sub:'把脏衣服塞进去',art:'washer',gate:4,d:{body:-1,brain:-1,mood:1},fl:'“脏衣服退散。”'},
+ {no:'11',t:'home',cat:'家务',name:'晾衣服',sub:'取出来挂上架',art:'hanger',gate:3,d:{body:-1,brain:0,mood:1},fl:'“收获时间。”'},
+ {no:'12',t:'home',cat:'家务',name:'熨衣服',sub:'熨平 · 挂回衣柜',art:'iron',gate:3,d:{body:-3,brain:-1,mood:2},fl:'“平平整整，<br>像新的一样。”'},
+ {no:'13',t:'rest',cat:'恢复',name:'洗个热水澡',sub:'今天要不要洗个大澡？',art:'shower',gate:0,d:{body:2,brain:2,mood:3},fl:'“喷点儿香水<br>就更好了。”'},
+ {no:'14',t:'rest',cat:'恢复',name:'好好吃顿饭',sub:'',art:'pizza',gate:0,d:{body:3,brain:-1,mood:3},fl:'“小心又晕碳。”'},
+ {no:'15',t:'rest',cat:'恢复',name:'眯一会儿',sub:'20 分钟就好',art:'moon2',gate:0,d:{body:2,brain:3,mood:2},fl:'“充电 20 分钟，<br>续航 2 小时。”'},
+ {no:'16',t:'rest',cat:'恢复',name:'饮料时间',sub:'茶 · 咖啡',art:'coffee',gate:0,d:{body:0,brain:2,mood:1},fl:'“咖啡因已注入。”'},
+ {no:'17',t:'fun',cat:'娱乐',name:'来点小酒',sub:'微醺',art:'wine',gate:0,d:{body:0,brain:-2,mood:3},fl:'“今晚不学了。”',hours:[19,5]},
+ {no:'18',t:'rest',cat:'恢复',name:'睡够觉',sub:'七到九小时',art:'zzz',gate:0,d:{body:8,brain:8,mood:5},fl:'“存档完成。”',hours:[23,5],bedtime:true},
+ {no:'19',t:'fun',cat:'娱乐',name:'Game Time',sub:'',art:'pad',gate:0,d:{body:-1,brain:-3,mood:4},fl:'“再玩亿会儿。”'},
 ];
+Object.assign(sprites,{
+ pad:{rows:outline(['..gggggggggggg..','.gggggggggggggg.','gggdggggggggyggg','ggdddggggggrgbgg','gggdggggggggpggg','gggggggggggggggg','ggggg......ggggg','.ggg........ggg.']),
+  pal:{o:INK,g:'#6b5b73',d:INK,y:'#ffd54a',r:'#e0457b',b:'#5f9fe0',p:'#7cc46a'},size:22},
+ washer:{rows:outline(['.wwwwwwwwwwwwww.','.w'+'ppppp'+'kk'+'ppppp'+'w.','.wwwwwwwwwwwwww.','.wwwwrrrrrrwwww.','.wwwrbbbbbbrwww.','.wwrbbllbbbbrww.','.wwrblbbbbbbrww.','.wwrbbbbbbbbrww.','.wwrbbbbbbbbrww.','.wwwrbbbbbbrwww.','.wwwwrrrrrrwwww.','.wwwwwwwwwwwwww.','.ff..........ff.']),
+  pal:{o:INK,w:'#f4f4f0',p:'#c9ccd2',k:'#e0457b',r:'#7d849c',b:'#6fb6e6',l:'#d8f0ff',f:INK},size:20},
+ hanger:{rows:outline(['.......hh.......','.........h......','........h.......','.......hh.......','......hhhh......','....sss..sss....','..ssssssssssss..','.ssssssssssssss.','ssssssssssssssss','sss.ssssssss.sss','....ssssssss....','....ssssssss....','....ssssssss....','....ssssssss....']),
+  pal:{o:INK,h:'#8a8f99',s:'#5f9fe0'},size:18},
+ iron:{rows:outline(['...hhhhhhhhhh...','...hh......hh...','...hh......hh...','...hh......hh...','..bbbbbbbbbbbb..','.bbbbbbbbbbbbb..','.bbwbbbbbbbbbb..','bbbbbbbbbbbbbb..','pppppppppppppp..']),
+  pal:{o:INK,h:'#5a3d2b',b:'#e0605b',w:'#f5a3a0',p:'#c3cad3'},size:22},
+ shower:{rows:outline(['pppppppppp......','.........p......','.........p......','......hhhhhhh...','.....hhhhhhhhh..','.....hdhdhdhdh..','................','......w.w.w.w...','.....w.w.w.w....','......w.w.w.w...','.....w.w.w.w....'],'w'),
+  pal:{o:INK,p:'#8a8f99',h:'#b8bcc4',d:INK,w:'#4a90c2'},size:22},
+ pizza:{rows:outline(['..cccccccccccc..','.cccccccccccccc.','.kkkkkkkkkkkkkk.','..yyyyyyyyyyyY..','..yrryyyyyrryY..','...rryyyyyrrY...','...yyyyyyyyyY...','....yyyrryyY....','....yyyrryyY....','.....yyyyyY.....','.....yyyyyY.....','......yyyY......','......yyyY......','.......yY.......']),
+  pal:{o:INK,c:'#e8b45f',k:'#b5762e',y:'#ffd54a',Y:'#f0b830',r:'#c0392b'},size:20},
+ moon2:{rows:outline(['.....yyyyy......','...yyycyyyyy....','..yyyyyyyyYYY...','.yyyyyyyYY......','.ycyyyyY........','yyyyyyY.........','yyyyyY..........','yyyyyY..........','yyyyyyY.........','.ycyyyyY........','.yyyyyyyYY......','..yyyyyyyyYYY...','...yyycyyyyy....','.....yyyyy......']),
+  pal:{o:INK,y:'#ffe066',Y:'#f0b830',c:'#e8c040'},size:20},
+ coffee:{rows:outline(['.....s...s......','......s...s.....','.....s...s......','................','..wwwwwwwwww....','..wccccccccw....','..wwwwwwwwwwhh..','..wwwwwwwwww..h.','..wwwwwwwwww..h.','...wwwwwwww.hh..','....wwwwww......','.pppppppppppp...'],'s'),
+  pal:{o:INK,w:'#ffffff',c:'#6b4423',h:'#ffffff',s:'#ffffff',p:'#e2e2e2'},size:20},
+ wine:{rows:outline(['...gggggggggg...','...gaaaaaaaag...','...grrrrrrrrg...','...grrrrrrrrg...','....grrrrrrg....','.....grrrrg.....','......gggg......','.......gg.......','.......gg.......','.......gg.......','.....gggggg.....']),
+  pal:{o:INK,g:'#d8e6ee',r:'#8e1b3a',a:'#eef7fb'},size:20},
+ zzz:{rows:outline(['hh..............','hh..............','hhppp...........','hhpppbbbbbbbbbbf','hhbbbbbBbbbbBbbf','hhmmmmmmmmmmmmmf','hhwwwwwwwwwwwwwf','hh............ff','hh............ff']),
+  pal:{o:INK,h:'#8b5a2b',f:'#8b5a2b',p:'#ffffff',b:'#e0605b',B:'#f5a3a0',m:'#fff3d6',w:'#a77c52'},size:22},
+});
 const statOf=v=>[v>0?'+'+v:String(v),Math.abs(v),0,v<0?'m':v>0?'p':'z'];
 const CARDS=CARD_DATA.map(c=>({...c,s:[statOf(c.d.body),statOf(c.d.brain),statOf(c.d.mood)]}));
 const COL={m:'#c0392b',p:'#2e8b57'};
