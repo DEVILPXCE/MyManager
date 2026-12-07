@@ -1,0 +1,106 @@
+<!doctype html>
+<html lang="zh-Hans">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<title>精力账本</title>
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="精力账本">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="theme-color" content="#3b2a1a">
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" href="icon-192.png">
+<link rel="stylesheet" href="cardface.css">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<main id="app">
+
+  <!-- ① 问状态 -->
+  <section id="s-check" class="screen">
+    <div class="desk">
+      <div class="book">
+        <div class="page l">
+          <h2 class="ph">现在感觉<br>怎么样？</h2>
+          <p class="small">点格子打分，1–10</p>
+          <div class="q" data-k="body"></div>
+          <div class="q" data-k="brain"></div>
+        </div>
+        <div class="spine"></div>
+        <div class="page r">
+          <h2 class="ph">&nbsp;<br>&nbsp;</h2>
+          <p class="small">&nbsp;</p>
+          <div class="q" data-k="mood"></div>
+        </div>
+      </div>
+      <div class="pen" aria-hidden="true"></div>
+    </div>
+    <div class="deskedge"></div>
+    <div class="floor center">
+      <button id="btn-draw" class="btn">帮我抽卡</button>
+      <p class="hint">脑子转不动的时候，点这里就好</p>
+    </div>
+  </section>
+
+  <!-- ② 抽卡 -->
+  <section id="s-draw" class="screen" hidden>
+    <div class="desk">
+      <div class="book" id="ledger">
+        <div class="page l">
+          <button class="ph linkish" id="to-cal" aria-label="打开月历">今日账本 ▸</button>
+          <p class="small" id="today-date"></p>
+          <div id="bars"></div>
+          <button class="linkish small" id="re-check">重新打分</button>
+        </div>
+        <div class="spine"></div>
+        <div class="page r">
+          <h2 class="ph">&nbsp;</h2>
+          <p class="small">已记下：</p>
+          <ul id="today-logs" class="small loglist"></ul>
+          <div class="drop small" id="dropzone">把卡拖到<br>这里记账</div>
+          <button class="linkish small" id="manual">手动记一张</button>
+        </div>
+      </div>
+      <div class="pen" aria-hidden="true"></div>
+    </div>
+    <div class="deskedge"></div>
+    <div class="floor" id="hand">
+      <p class="hint top">↑ 拖到账本上 · 就选这张</p>
+      <div id="cards"></div>
+      <p class="bubble" id="bubble"></p>
+      <button class="hint bottom linkish" id="next">↓ 往下滑 · 换一批</button>
+    </div>
+  </section>
+
+  <!-- ③ 月历 -->
+  <section id="s-cal" class="screen woodbg" hidden>
+    <div class="cal">
+      <div class="calhead">
+        <button class="linkish small" id="cal-back">◀ 返回</button>
+        <span class="calnav">
+          <button class="linkish" id="cal-prev" aria-label="上个月">◀</button>
+          <span class="ph" id="cal-title"></span>
+          <button class="linkish" id="cal-next" aria-label="下个月">▶</button>
+        </span>
+      </div>
+      <div class="grid" id="cal-grid"></div>
+      <div id="day-detail" class="small"></div>
+    </div>
+    <div class="legend" id="legend"></div>
+    <div class="backup">
+      <button class="linkish small" id="export">导出备份</button>
+      <label class="linkish small">导入备份<input type="file" id="import" accept="application/json,.json" hidden></label>
+    </div>
+  </section>
+
+</main>
+
+<div id="overlay" hidden><div id="overlay-body"></div></div>
+<div id="toast" hidden></div>
+
+<script src="cards.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

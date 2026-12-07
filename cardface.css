@@ -1,0 +1,20 @@
+.fc.card{width:630px;height:880px;position:relative;background:#3b2a1a;flex:none;
+ clip-path:polygon(0 24px,12px 24px,12px 12px,24px 12px,24px 0,calc(100% - 24px) 0,calc(100% - 24px) 12px,calc(100% - 12px) 12px,calc(100% - 12px) 24px,100% 24px,100% calc(100% - 24px),calc(100% - 12px) calc(100% - 24px),calc(100% - 12px) calc(100% - 12px),calc(100% - 24px) calc(100% - 12px),calc(100% - 24px) 100%,24px 100%,24px calc(100% - 12px),12px calc(100% - 12px),12px calc(100% - 24px),0 calc(100% - 24px))}
+.fc .inner{position:absolute;inset:12px}
+.fc .face{position:absolute;inset:24px;display:flex;flex-direction:column;padding:24px;gap:18px}
+.fc .top{display:flex;justify-content:space-between;align-items:center}
+.fc .tag{background:#3b2a1a;color:#f8eedc;font-size:24px;padding:6px 14px;line-height:24px}
+.fc .no{font-size:24px}
+.fc h1{margin:0;font-weight:400;font-size:48px;line-height:48px;text-align:center;letter-spacing:2px}
+.fc .art{flex:1;min-height:300px;border:6px solid #3b2a1a;display:flex;align-items:center;justify-content:center}
+.fc .lock{display:flex;align-items:center;gap:12px;background:#3b2a1a;font-size:24px;line-height:24px;padding:10px 14px;align-self:center}
+.fc .stats{display:flex;flex-direction:column;gap:12px;background:#fbf6ec;border:6px solid #3b2a1a;padding:14px 16px}
+.fc .row{display:flex;align-items:center;gap:14px;font-size:24px;line-height:24px}
+.fc .row .ic{width:28px;display:flex;justify-content:center}
+.fc .row .lbl{width:56px}
+.fc .row .val{width:110px;text-align:right}
+.fc .blocks{display:flex;gap:4px;flex:1;align-items:center}
+.fc .b{width:24px;height:24px;border:3px solid #3b2a1a}
+.fc .more{font-size:24px;margin-left:4px}
+.fc .sub{font-size:24px;line-height:24px;text-align:center;margin-top:-6px;min-height:24px}
+.fc .flavor{font-size:24px;line-height:30px;text-align:center;margin-top:auto}

@@ -1,0 +1,75 @@
+// 精力卡牌：像素图、卡面和数据
+
+const R=(c,n)=>c.repeat(n);
+function outline(rows,skip=''){const h=rows.length+2,w=16+2;const g=[R('.',w),...rows.map(r=>'.'+r.padEnd(16,'.').slice(0,16)+'.'),R('.',w)].map(r=>[...r]);
+ const o=g.map(r=>r.slice());for(let y=0;y<h;y++)for(let x=0;x<w;x++)if(g[y][x]==='.'){for(const[dx,dy]of[[1,0],[-1,0],[0,1],[0,-1]]){const c=g[y+dy]?.[x+dx];if(c&&c!=='.'&&!skip.includes(c)){o[y][x]='o';break}}}return o.map(r=>r.join(''))}
+function crop(rows){const filled=r=>/[^.]/.test(r);while(rows.length&&!filled(rows[0]))rows=rows.slice(1);while(rows.length&&!filled(rows[rows.length-1]))rows=rows.slice(0,-1);const w=Math.max(...rows.map(r=>r.length));rows=rows.map(r=>r.padEnd(w,'.'));let a=w,b=0;rows.forEach(r=>{const i=r.search(/[^.]/);if(i>=0){a=Math.min(a,i);b=Math.max(b,r.length-[...r].reverse().join('').search(/[^.]/))}});return rows.map(r=>r.slice(a,b))}
+function px(rows,pal,size){rows=crop(rows);const h=rows.length,w=rows[0].length;let s=`<svg width="${w*size}" height="${h*size}" viewBox="0 0 ${w} ${h}" shape-rendering="crispEdges" style="display:block">`;
+ rows.forEach((r,y)=>[...r].forEach((c,x)=>{if(pal[c])s+=`<rect x="${x}" y="${y}" width="1" height="1" fill="${pal[c]}"/>`}));return s+'</svg>'}
+const INK='#3b2a1a';
+const sprites={
+ head:{rows:outline(['....hhhhhhh.....','...hhhhhhhhh....','...hsssssssh....','...sxxsssxxs....','...sssssssss....','...ssssmmsss....','....sssssss.....','......sss.......','...ccccccccc....','..ccccccccccc...','..ccccccccccc...']),
+  pal:{o:INK,h:'#5a3d2b',s:'#f6c9a0',x:INK,m:'#c0392b',c:'#6c7a89'},size:24},
+ book:{rows:outline(['.wwwwwwwkwwwwwww','.wttttwwkwttttww','.wwwwwwwkwwwwwww','.wtttttwkwtttttw','.wwwwwwwkwwwwwww','.wttttwwkwttttww','.wwwwwwwkwwwwwww','.wtttwwwkwtttwww','.wwwwwwwkwwwwwww','cccccccccccccccc']),
+  pal:{o:INK,w:'#fffaf0',t:'#9aa6b2',k:'#c97a3a',c:'#c0392b'},size:20},
+ phone:{rows:outline(['....'+R('p',8),...['yyyyyy','ycyycy','cccccc','ceccec','ccnncc','cccccc','yyyyyy','hyhyyy','hhhyyy','yhyyyy','yyyyyy','yyppyy'].map(r=>'....p'+r+'p'),'....'+R('p',8)]),
+  pal:{o:INK,p:'#6b5b73',y:'#fff8e1',c:'#f0a04b',e:INK,n:'#e0457b',h:'#e0457b'},size:20},
+ dumbbell:{rows:outline(['..ddd......ddd..','..dld......dld..','..dld......dld..','..dld'+R('b',6)+'dld..','..dld'+R('b',6)+'dld..','..dld......dld..','..dld......dld..','..ddd......ddd..']),
+  pal:{o:INK,d:'#4a4f63',l:'#7d849c',b:'#c3cad3'},size:22},
+ tree:{rows:outline(['.....gggggg.....','...gggggggggg...','..gglllggggggg..','.gglllggggggggg.','.gglggggggggdgg.','ggggggggggggdggg','gggggggggggddggg','ggggggggggggdggg','.gggggggggggdgg.','.ggggggggggddgg.','..ggggggggggdg..','...gggggggggg...','......bbbb......','......bbbb......','......bbbb......','....eeeeeeee....']),
+  pal:{o:INK,g:'#4caf50',l:'#9be27f',d:'#2e7d32',b:'#8b5a2b',e:'#7cc46a'},size:14},
+ pot:{rows:outline(['.......kk.......','....LLLLLLLL....','..LLLLLLLLLLLL..','.RRRRRRRRRRRRRR.','..PPPPPPPPPPPP..','hhPPPPPPPPPPPPhh','..PPPPPPPPPPPP..','..PSPPPPPPPPPP..','..PSPPPPPPPPPP..','...PPPPPPPPPP...']),
+  pal:{o:INK,k:'#5a3d2b',L:'#e0605b',R:'#b33a36',P:'#d9534f',S:'#f5a3a0',h:'#5a3d2b'},size:22},
+ bowls:{rows:outline(['.............y..','............yyy.','.............y..','...wwwwwwwwww...','....wwwwwwww....','.....wwwwww.....','..cccccccccccc..','...cccccccccc...','....cccccccc....','.wwwwwwwwwwwwww.','..wwwwwwwwwwww..','...wwwwwwwwww...','....ffffffff....','y...............','yy..............']),
+  pal:{o:INK,w:'#ffffff',c:'#a9d8ee',f:'#7fb8d6',y:'#ffd54a'},size:18},
+ bin:{rows:outline(['......hhhh......','...LLLLLLLLLL...','..LLLLLLLLLLLL..',...Array(9).fill('...BBdBBBBdBB...'),'....BBBBBBBB....']),
+  pal:{o:INK,h:'#2f6fb5',L:'#2f6fb5',B:'#4a9be8',d:'#2a62a6'},size:20},
+ broom:{rows:outline(['.............hh.','............hh..','...........hh...','..........hh....','.........hh.....','........hh......','.......hh.......','......rrr.......','.....yyyyy......','....yyyyyyy.....','...yyyyyyyyy....','..yyyyyyyyyyy...','..ydydydydydy...']),
+  pal:{o:INK,h:'#8b5a2b',r:'#c0392b',y:'#e8c25a',d:'#b8913a'},size:20},
+};
+const ICON={
+ body:px(["..XX.",".XX..","XX...","XXXX.","..XX.",".XX..","XX..."],{X:'#e4572e'},4),
+ brain:px([".XXXX.","XXXXXX","XXXXXX","XXXXXX",".XXXX.","..XX..",".XXXX."],{X:'#3a86c8'},4),
+ mood:px([".XX.XX.","XXXXXXX","XXXXXXX",".XXXXX.","..XXX..","...X..."],{X:'#e0457b'},4),
+ lock:px(["..XXX..",".X...X.",".X...X.","XXXXXXX","XXX.XXX","XXX.XXX","XXXXXXX"],{X:'#ffd54a'},4),
+ unlock:px(["..XXX..",".X...X.",".X.....",'XXXXXXX',"XXX.XXX","XXX.XXX","XXXXXXX"],{X:'#bfe8a8'},4),
+};
+const THEMES={
+ work:{bg:'#fde3a7',a:'#f5b942',b:'#f8c868',deep:'#d98a1c',txt:'#8a5410'},
+ fun:{bg:'#fbd9e6',a:'#f29bbd',b:'#f5b2cc',deep:'#d45a8a',txt:'#93345c'},
+ move:{bg:'#d3e6f7',a:'#86b8e6',b:'#a2c9ec',deep:'#3f7fc0',txt:'#245b91'},
+ home:{bg:'#ecd9b8',a:'#d2b083',b:'#dcbf95',deep:'#a77c52',txt:'#6b4e33'},
+ rest:{bg:'#d6efc7',a:'#8fcf7a',b:'#a8db95',deep:'#4f9a3e',txt:'#336b27'},
+};
+
+// ================= 卡牌数据（改数值只改这里） =================
+// d: 做完后的变化 体力/脑力/心情；gate: 启动门槛（先扣的心情，0=没有）
+// noLate: 晚上 10 点以后不推荐；manualOnly: 不出现在推荐里，只能手动记
+const CARD_DATA=[
+ {no:'01',t:'work',cat:'工作学习',name:'工作',sub:'与一些烦人的 social',art:'head',gate:0,d:{body:-3,brain:-10,mood:-8},fl:'“今天也活下来了。”',manualOnly:true},
+ {no:'02',t:'work',cat:'工作学习',name:'自学',sub:'练技能 · 做项目',art:'book',gate:4,d:{body:-2,brain:-12,mood:5},fl:'“经验值获得中。”'},
+ {no:'03',t:'fun',cat:'娱乐',name:'刷手机',sub:'看小猫小狗 · 看游戏 · 听相声',art:'phone',gate:0,d:{body:0,brain:-3,mood:1},fl:'“就看五分钟。”'},
+ {no:'04',t:'move',cat:'运动',name:'室内健身',sub:'卷腹 · 哑铃 · 壶铃',art:'dumbbell',gate:2,d:{body:-8,brain:3,mood:2},fl:'“马甲线加载中。”',noLate:true},
+ {no:'05',t:'move',cat:'运动',name:'户外散步',sub:'出门走一走 · 半小时',art:'tree',gate:5,d:{body:-5,brain:10,mood:2},fl:'“新鲜空气已送达。”',noLate:true},
+ {no:'06',t:'home',cat:'家务',name:'做好吃的',sub:'开小灶',art:'pot',gate:3,d:{body:-4,brain:-3,mood:3},fl:'“小心别晕碳。”',meal:true},
+ {no:'07',t:'home',cat:'家务',name:'收拾厨房',sub:'洗碗 · 擦台面 · 收垃圾',art:'bowls',gate:3,d:{body:-3,brain:0,mood:1},fl:'“厨房亮晶晶。”'},
+ {no:'08',t:'home',cat:'家务',name:'出门倒垃圾',sub:'最难的一步是开门',art:'bin',gate:5,d:{body:0,brain:0,mood:2},fl:'“千万别攒太久。”',noLate:true},
+ {no:'09',t:'home',cat:'家务',name:'吸地',sub:'客厅 · 厨房',art:'broom',gate:0,d:{body:-1,brain:0,mood:1},fl:'“顺手的事。”'},
+];
+const statOf=v=>[v>0?'+'+v:String(v),Math.abs(v),0,v<0?'m':v>0?'p':'z'];
+const CARDS=CARD_DATA.map(c=>({...c,s:[statOf(c.d.body),statOf(c.d.brain),statOf(c.d.mood)]}));
+const COL={m:'#c0392b',p:'#2e8b57'};
+const MAX=8;
+function blocks([v,n,h,k]){if(k==='z')return '<span style="opacity:.5">—</span>';if(k==='q')return '<span class="b" style="border-style:dashed;opacity:.5"></span>';
+ const c=COL[k];let s='',shown=0;for(let i=0;i<n&&shown<MAX;i++,shown++)s+=`<span class="b" style="background:${c}"></span>`;
+ for(let i=0;i<h&&shown<MAX;i++,shown++)s+=`<span class="b" style="background:repeating-linear-gradient(45deg,${c} 0 3px,transparent 3px 6px)"></span>`;
+ if(n+h>MAX)s+=`<span class="more" style="color:${c}">▸</span>`;return s}
+const valCol=k=>k==='m'?COL.m:k==='p'?COL.p:'#8a7a6a';
+const renderCard=c=>{const T=THEMES[c.t],S=sprites[c.art];
+ const gate=c.gate?`<div class="lock" style="color:#ffd54a">${ICON.lock}<span>启动门槛 · 心情 -${c.gate}</span></div>`:'';
+ const rows=[['body','体力'],['brain','脑力'],['mood','心情']].map(([ic,l],i)=>`<div class="row"><span class="ic">${ICON[ic]}</span><span class="lbl">${l}</span><span class="blocks">${blocks(c.s[i])}</span><span class="val" style="color:${valCol(c.s[i][3])}">${c.s[i][0]}</span></div>`).join('');
+ return `<div class="card fc"><div class="inner" style="background:${T.deep}"></div><div class="face" style="background:${T.bg}">
+ <div class="top"><span class="tag">${c.cat}</span><span class="no" style="color:${T.txt}">No.${c.no}</span></div>
+ <h1>${c.name}</h1><div class="sub" style="color:${T.txt}">${c.sub||'&nbsp;'}</div>
+ <div class="art" style="background:repeating-conic-gradient(${T.a} 0 25%, ${T.b} 0 50%) 0 0/24px 24px;position:relative">${px(S.rows,S.pal,S.size)}</div>
+ ${gate}<div class="stats">${rows}</div><div class="flavor" style="color:${T.txt}">${c.fl}</div></div></div>`};

@@ -1,0 +1,297 @@
+// 精力账本 · app logic
+const KEY = 'jingli-ledger-v1';
+const CAP = { body: 80, brain: 80, mood: 20 };      // 每天上限（心情上限暂定 20）
+const PER_BOX = { body: 8, brain: 8, mood: 2 };     // 打分 1 格 = 多少点
+const STATS = [['body', '体力'], ['brain', '脑力'], ['mood', '心情']];
+const STAT_COL = { body: '#e4572e', brain: '#3a86c8', mood: '#e0457b' };
+const CAT_COL = { work: '#f5b942', fun: '#f29bbd', move: '#5f9fe0', home: '#d2b083', rest: '#7cc46a' };
+const CAT_NAME = { work: '工作学习', fun: '娱乐', move: '运动', home: '家务', rest: '恢复' };
+const byNo = Object.fromEntries(CARDS.map(c => [c.no, c]));
+const $ = s => document.querySelector(s);
+
+// ---------- storage ----------
+function load() {
+  try { const r = JSON.parse(localStorage.getItem(KEY)); if (r && Array.isArray(r.logs) && r.days) return r; } catch (e) {}
+  return { logs: [], days: {} };
+}
+let db = load();
+function save() { try { localStorage.setItem(KEY, JSON.stringify(db)); } catch (e) {} }
+const pad = n => String(n).padStart(2, '0');
+const dkey = (d = new Date()) => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
+const today = () => db.days[dkey()];
+const clamp = (v, k) => Math.max(0, Math.min(CAP[k], v));
+
+// ---------- screens ----------
+function show(id) { document.querySelectorAll('.screen').forEach(s => s.hidden = s.id !== id); }
+
+// pencil sprite
+const PEN = (() => {
+  const N = 18, g = [...Array(N)].map(() => Array(N).fill('.'));
+  const set = (x, y, c) => { if (x >= 0 && y >= 0 && x < N && y < N) g[y][x] = c; };
+  for (let t = 0; t < 17; t++) {
+    const c = 16 - t; let m, s;
+    if (t < 2) { m = 'p'; s = 'P'; } else if (t < 3) { m = 'm'; s = 'M'; } else if (t < 13) { m = 'y'; s = 'k'; } else if (t < 15) { m = s = 'w'; } else { m = s = 'g'; }
+    if (t < 13) { set(c, t, m); set(c + 1, t, s); set(c, t + 1, m); } else if (t < 15) { set(c, t, m); set(c + 1, t, s); } else set(c, t, m);
+  }
+  return px(outline(g.map(r => r.join(''))), { o: INK, p: '#f29bbd', P: '#d45a8a', m: '#b8bcc4', M: '#8a8f99', y: '#f5b942', k: '#d98a1c', w: '#f3d9a8', g: INK }, 5);
+})();
+document.querySelectorAll('.pen').forEach(p => p.innerHTML = PEN);
+
+// ---------- ① check-in ----------
+let score = { body: 5, brain: 5, mood: 5 };
+function renderCheck() {
+  const st = today();
+  if (st) STATS.forEach(([k]) => score[k] = Math.max(1, Math.round(st[k] / PER_BOX[k])));
+  document.querySelectorAll('#s-check .q').forEach(q => {
+    const k = q.dataset.k, name = STATS.find(s => s[0] === k)[1];
+    q.innerHTML = `<div class="lbl">${ICON[k]}<span>${name}</span></div><div class="boxes" role="radiogroup" aria-label="${name}">` +
+      [...Array(10)].map((_, i) => `<button class="bx" role="radio" aria-checked="${i + 1 === score[k]}" aria-label="${i + 1} 分" data-v="${i + 1}" style="background:${i < score[k] ? STAT_COL[k] : '#fff'}"></button>`).join('') + '</div>';
+    q.querySelectorAll('.bx').forEach(b => b.onclick = () => { score[k] = +b.dataset.v; renderCheck(); });
+  });
+}
+$('#btn-draw').onclick = () => {
+  db.days[dkey()] = { body: score.body * PER_BOX.body, brain: score.brain * PER_BOX.brain, mood: score.mood * PER_BOX.mood, at: Date.now() };
+  save(); batch = 0; openDraw();
+};
+
+// ---------- recommendation ----------
+function mealNote(h) {
+  if (h >= 11 && h < 14) return '一两点';
+  if (h >= 16 && h < 19) return '六七点';
+  return null;
+}
+function ranked() {
+  const st = today(), h = new Date().getHours();
+  const need = k => 1 - st[k] / CAP[k];
+  const w = k => 0.2 + 2.5 * need(k) * need(k);
+  const norm = { body: 1, brain: 1, mood: CAP.body / CAP.mood };
+  const out = [];
+  for (const c of CARDS) {
+    if (c.manualOnly) continue;
+    if (c.gate > st.mood) continue;                 // 心情不够付门槛
+    if (h >= 22 && c.noLate) continue;              // 晚上十点后不出门、不健身
+    let s = 0;
+    for (const [k] of STATS) {
+      s += w(k) * c.d[k] * norm[k];
+      const after = st[k] + (k === 'mood' ? c.d[k] - c.gate : c.d[k]);
+      if (c.d[k] < 0 && after <= CAP[k] * 0.1) s -= 40;   // 别把另一条扣见底
+    }
+    s -= w('mood') * c.gate * norm.mood * 0.4;       // 门槛本身也是成本
+    if (c.meal && mealNote(h)) s += 35;              // 饭点附近推做饭
+    out.push({ c, s });
+  }
+  return out.sort((a, b) => b.s - a.s).map(x => x.c);
+}
+function bubbleText() {
+  const st = today(), h = new Date().getHours();
+  const low = STATS.map(([k, n]) => [k, n, st[k] / CAP[k]]).sort((a, b) => a[2] - b[2])[0];
+  let t = low[2] > 0.6 ? '状态不错，想做点什么？' :
+    low[0] === 'brain' ? '脑力快见底了，<br>先回点脑力？' :
+    low[0] === 'body' ? '身体有点累了，<br>先回点体力？' : '心情有点低，<br>先哄哄自己？';
+  const m = mealNote(h);
+  if (m) t += `<br>等会儿${m}可以去做饭哦`;
+  return t;
+}
+
+// ---------- ② draw ----------
+let batch = 0;
+function openDraw() { show('s-draw'); renderLedger(); renderHand(); }
+function bar(k, v) {
+  const n = 10, f = Math.round(v / CAP[k] * n);
+  return `<div class="bar">${ICON[k]}<span class="nm">${STATS.find(s => s[0] === k)[1]}</span><span class="segs">` +
+    [...Array(n)].map((_, i) => `<span class="seg" style="background:${i < f ? STAT_COL[k] : '#fff'}"></span>`).join('') +
+    `</span></div><div class="barnum">${v} / ${CAP[k]}</div>`;
+}
+function renderLedger() {
+  const st = today(), d = new Date();
+  $('#today-date').textContent = `${d.getMonth() + 1}月${d.getDate()}日 · 周${'日一二三四五六'[d.getDay()]}`;
+  $('#bars').innerHTML = STATS.map(([k]) => bar(k, st[k])).join('');
+  const logs = db.logs.filter(l => l.day === dkey()).slice(-5).reverse();
+  $('#today-logs').innerHTML = logs.length ? logs.map(l => { const c = byNo[l.no]; return c ? `<li><span class="sw" style="background:${CAT_COL[c.t]}"></span>${c.name}</li>` : ''; }).join('') : '<li>还没有</li>';
+}
+function cardSize() {
+  const box = $('#cards'), W = box.clientWidth, H = box.clientHeight;
+  let w = Math.min(150, (W - 36) / 3);
+  w = Math.min(w, (H - 16) * 630 / 880);
+  return Math.max(70, Math.floor(w));
+}
+function renderHand() {
+  const list = ranked(), box = $('#cards');
+  $('#bubble').innerHTML = bubbleText();
+  if (!list.length) { box.innerHTML = '<p class="empty">心情不够启动任何一张卡<br>先歇一歇吧</p>'; return; }
+  const pages = Math.ceil(list.length / 3);
+  const picks = list.slice((batch % pages) * 3, (batch % pages) * 3 + 3);
+  const w = cardSize(), W = box.clientWidth, gap = Math.max(6, (W - w * 3) / 4);
+  const rots = picks.length === 3 ? [-3, 0, 3] : picks.length === 2 ? [-2, 2] : [0];
+  const total = picks.length * w + (picks.length - 1) * gap, x0 = (W - total) / 2;
+  box.innerHTML = '';
+  picks.forEach((c, i) => {
+    const el = document.createElement('div');
+    el.className = 'cw';
+    el.style.left = (x0 + i * (w + gap)) + 'px';
+    el.style.top = (i === 1 ? 4 : 14) + 'px';
+    el.dataset.rot = rots[i];
+    el.style.transform = `rotate(${rots[i]}deg)`;
+    el.innerHTML = renderCard(c);
+    el.firstElementChild.style.zoom = w / 630;
+    el.setAttribute('role', 'button');
+    el.setAttribute('aria-label', `${c.name}，点开看大图`);
+    drag(el, c);
+    box.appendChild(el);
+  });
+}
+function nextBatch() { batch++; renderHand(); }
+$('#next').onclick = nextBatch;
+
+function drag(el, c) {
+  let sx, sy, dx = 0, dy = 0, on = false;
+  const zone = $('#dropzone'), ledger = $('#ledger');
+  el.addEventListener('pointerdown', e => { on = true; sx = e.clientX; sy = e.clientY; dx = dy = 0; el.setPointerCapture(e.pointerId); el.classList.add('dragging'); });
+  el.addEventListener('pointermove', e => {
+    if (!on) return; dx = e.clientX - sx; dy = e.clientY - sy;
+    el.style.transform = `translate(${dx}px,${dy}px) rotate(${el.dataset.rot}deg)`;
+    zone.classList.toggle('hot', overLedger(el, ledger));
+  });
+  const end = () => {
+    if (!on) return; on = false; el.classList.remove('dragging'); zone.classList.remove('hot');
+    const moved = Math.hypot(dx, dy);
+    if (moved < 8) { el.style.transform = `rotate(${el.dataset.rot}deg)`; zoomCard(c); return; }
+    if (overLedger(el, ledger)) { choose(c); return; }
+    if (dy > 70) { el.style.transform = `translate(${dx}px,${dy + 400}px)`; setTimeout(nextBatch, 160); return; }
+    el.style.transform = `rotate(${el.dataset.rot}deg)`;
+  };
+  el.addEventListener('pointerup', end);
+  el.addEventListener('pointercancel', end);
+}
+function overLedger(el, ledger) {
+  const a = el.getBoundingClientRect(), b = ledger.getBoundingClientRect();
+  const cy = a.top + a.height * 0.35;
+  return cy < b.bottom && cy > b.top;
+}
+
+// swipe down on empty floor → next batch
+(() => {
+  let sy = null;
+  const h = $('#hand');
+  h.addEventListener('pointerdown', e => { if (!e.target.closest('.cw')) sy = e.clientY; });
+  h.addEventListener('pointerup', e => { if (sy != null && e.clientY - sy > 60) nextBatch(); sy = null; });
+})();
+
+// ---------- choosing / logging ----------
+let lastUndo = null;
+function choose(c) {
+  const st = today(); if (!st) return;
+  const prev = { ...st };
+  st.mood = clamp(st.mood - (c.gate || 0), 'mood');
+  STATS.forEach(([k]) => st[k] = clamp(st[k] + c.d[k], k));
+  const log = { ts: Date.now(), day: dkey(), no: c.no };
+  db.logs.push(log); save();
+  lastUndo = { prev, ts: log.ts };
+  closeOverlay(); batch = 0; renderLedger(); renderHand();
+  toast(`已记下「${c.name}」`, '撤销', undo);
+}
+function undo() {
+  if (!lastUndo) return;
+  db.days[dkey()] = { ...db.days[dkey()], ...lastUndo.prev };
+  db.logs = db.logs.filter(l => l.ts !== lastUndo.ts);
+  lastUndo = null; save(); renderLedger(); renderHand(); hideToast();
+}
+let toastT;
+function toast(msg, act, fn) {
+  const t = $('#toast'); t.hidden = false;
+  t.innerHTML = `<span>${msg}</span>` + (act ? `<button>${act}</button>` : '');
+  if (act) t.querySelector('button').onclick = fn;
+  clearTimeout(toastT); toastT = setTimeout(hideToast, 5000);
+}
+function hideToast() { $('#toast').hidden = true; }
+
+// ---------- overlay ----------
+function openOverlay(html) { $('#overlay-body').innerHTML = html; $('#overlay').hidden = false; }
+function closeOverlay() { $('#overlay').hidden = true; }
+$('#overlay').addEventListener('click', e => { if (e.target.id === 'overlay') closeOverlay(); });
+function zoomCard(c) {
+  const w = Math.min(window.innerWidth - 48, 315);
+  openOverlay(`<div class="big">${renderCard(c)}</div><div class="ovbtns"><button class="btn" id="ov-pick">就选这张</button><button class="btn alt" id="ov-close">再看看</button></div>`);
+  $('#overlay-body .fc').style.zoom = w / 630;
+  const st = today();
+  if (c.gate > st.mood) { $('#ov-pick').disabled = true; $('#ov-pick').textContent = '心情不够启动'; }
+  $('#ov-pick').onclick = () => choose(c);
+  $('#ov-close').onclick = closeOverlay;
+}
+$('#manual').onclick = () => {
+  const w = Math.min((window.innerWidth - 60) / 3, 110);
+  openOverlay(`<p class="ovtitle">刚做了哪件事？</p><div class="pickgrid">${CARDS.map(c => `<button data-no="${c.no}" aria-label="${c.name}">${renderCard(c)}</button>`).join('')}</div><button class="btn alt sm" id="ov-close">关闭</button>`);
+  document.querySelectorAll('.pickgrid .fc').forEach(f => f.style.zoom = w / 630);
+  document.querySelectorAll('.pickgrid button').forEach(b => b.onclick = () => { const c = byNo[b.dataset.no]; manualLog(c); });
+  $('#ov-close').onclick = closeOverlay;
+};
+function manualLog(c) {
+  // 手动记的卡不检查门槛（事情已经做完了）
+  choose(c);
+}
+$('#re-check').onclick = () => { show('s-check'); renderCheck(); };
+
+// ---------- ③ calendar ----------
+let calY, calM, selDay = null;
+$('#to-cal').onclick = () => { const d = new Date(); calY = d.getFullYear(); calM = d.getMonth(); selDay = dkey(); show('s-cal'); renderCal(); };
+$('#cal-back').onclick = openDraw;
+$('#cal-prev').onclick = () => { calM--; if (calM < 0) { calM = 11; calY--; } renderCal(); };
+$('#cal-next').onclick = () => { calM++; if (calM > 11) { calM = 0; calY++; } renderCal(); };
+function renderCal() {
+  $('#cal-title').textContent = `${calY} · ${calM + 1}月`;
+  const first = new Date(calY, calM, 1), lead = (first.getDay() + 6) % 7, days = new Date(calY, calM + 1, 0).getDate();
+  const byDay = {};
+  db.logs.forEach(l => (byDay[l.day] = byDay[l.day] || []).push(l));
+  let h = '一二三四五六日'.split('').map(d => `<div class="dh">${d}</div>`).join('');
+  for (let i = 0; i < lead; i++) h += '<div class="day mute"></div>';
+  for (let d = 1; d <= days; d++) {
+    const k = `${calY}-${pad(calM + 1)}-${pad(d)}`;
+    const dots = (byDay[k] || []).map(l => byNo[l.no] ? `<span class="dot" style="background:${CAT_COL[byNo[l.no].t]}"></span>` : '').join('');
+    h += `<button class="day${k === dkey() ? ' today' : ''}${k === selDay ? ' sel' : ''}" data-k="${k}" aria-label="${calM + 1}月${d}日"><span class="d">${d}</span><span class="dots">${dots}</span></button>`;
+  }
+  $('#cal-grid').innerHTML = h;
+  document.querySelectorAll('#cal-grid .day[data-k]').forEach(b => b.onclick = () => { selDay = b.dataset.k; renderCal(); });
+  renderDay(byDay);
+  $('#legend').innerHTML = Object.keys(CAT_NAME).map(k => `<span><span class="dot" style="background:${CAT_COL[k]};width:12px;height:12px"></span>${CAT_NAME[k]}</span>`).join('');
+}
+function renderDay(byDay) {
+  const el = $('#day-detail');
+  if (!selDay) { el.innerHTML = ''; return; }
+  const logs = (byDay[selDay] || []).slice().sort((a, b) => a.ts - b.ts);
+  const [, m, d] = selDay.split('-');
+  el.innerHTML = `<div>${+m}月${+d}日 · ${logs.length} 张卡</div><ul>` + logs.map(l => {
+    const c = byNo[l.no]; if (!c) return '';
+    const t = new Date(l.ts);
+    return `<li><span class="sw" style="background:${CAT_COL[c.t]}"></span>${pad(t.getHours())}:${pad(t.getMinutes())} ${c.name}<button class="del linkish" data-ts="${l.ts}" aria-label="删掉这条">删掉</button></li>`;
+  }).join('') + '</ul>';
+  el.querySelectorAll('.del').forEach(b => b.onclick = () => {
+    db.logs = db.logs.filter(l => String(l.ts) !== b.dataset.ts); save(); renderCal();
+  });
+}
+
+// ---------- backup ----------
+$('#export').onclick = () => {
+  const blob = new Blob([JSON.stringify({ app: 'jingli-ledger', v: 1, exported: new Date().toISOString(), ...db }, null, 1)], { type: 'application/json' });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = `精力账本备份-${dkey()}.json`;
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(a.href), 2000);
+  toast('备份已导出，存到“文件”里就好');
+};
+$('#import').onchange = async e => {
+  const f = e.target.files[0]; if (!f) return;
+  try {
+    const r = JSON.parse(await f.text());
+    if (!Array.isArray(r.logs) || !r.days) throw 0;
+    const seen = new Set(db.logs.map(l => l.ts + l.no));
+    r.logs.forEach(l => { if (!seen.has(l.ts + l.no)) db.logs.push(l); });
+    db.days = { ...r.days, ...db.days };
+    save(); renderCal(); toast(`导入好了，共 ${db.logs.length} 条记录`);
+  } catch (err) { toast('这个文件读不了，换一个试试'); }
+  e.target.value = '';
+};
+
+// ---------- start ----------
+window.addEventListener('resize', () => { if (!$('#s-draw').hidden) renderHand(); });
+if (today()) openDraw(); else { show('s-check'); renderCheck(); }
