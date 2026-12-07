@@ -39,9 +39,11 @@ document.querySelectorAll('.pen').forEach(p => p.innerHTML = PEN);
 
 // ---------- ① check-in ----------
 let score = { body: 5, brain: 5, mood: 5 };
-function renderCheck() {
+function prefillCheck() {
   const st = today();
   if (st) STATS.forEach(([k]) => score[k] = Math.max(1, Math.round(st[k] / PER_BOX[k])));
+}
+function renderCheck() {
   document.querySelectorAll('#s-check .q').forEach(q => {
     const k = q.dataset.k, name = STATS.find(s => s[0] === k)[1];
     q.innerHTML = `<div class="lbl">${ICON[k]}<span>${name}</span></div><div class="boxes" role="radiogroup" aria-label="${name}">` +
@@ -232,7 +234,7 @@ function manualLog(c) {
   // 手动记的卡不检查门槛（事情已经做完了）
   choose(c);
 }
-$('#re-check').onclick = () => { show('s-check'); renderCheck(); };
+$('#re-check').onclick = () => { prefillCheck(); show('s-check'); renderCheck(); };
 
 // ---------- ③ calendar ----------
 let calY, calM, selDay = null;
