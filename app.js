@@ -1,7 +1,7 @@
 // 精力账本 · app logic
 const KEY = 'jingli-ledger-v1';
-const CAP = { body: 80, brain: 80, mood: 10 };      // 每天上限（心情：打几格就是几点）
-const PER_BOX = { body: 8, brain: 8, mood: 1 };     // 打分 1 格 = 多少点
+const CAP = { body: 10, brain: 12, mood: 10 };      // 每天上限：一格 = 1 点
+const PER_BOX = { body: 1, brain: 1, mood: 1 };     // 打分 1 格 = 1 点
 const STATS = [['body', '体力'], ['brain', '脑力'], ['mood', '心情']];
 const STAT_COL = { body: '#e4572e', brain: '#3a86c8', mood: '#e0457b' };
 const CAT_COL = { work: '#f5b942', fun: '#f29bbd', move: '#5f9fe0', home: '#d2b083', rest: '#7cc46a' };
@@ -17,7 +17,9 @@ function load() {
 let db = load();
 // 旧版心情是 1 格 = 2 点，换算成新版 1 格 = 1 点
 if (!db.v) { Object.values(db.days).forEach(d => { if (typeof d.mood === 'number') d.mood = Math.round(d.mood / 2); }); db.v = 2; }
-function save() { db.v = 2; try { localStorage.setItem(KEY, JSON.stringify(db)); } catch (e) {} }
+// v2 → v3：体力、脑力从 80 制换成格数（原来 1 格 = 8 点）
+if (db.v === 2) { Object.values(db.days).forEach(d => { ['body', 'brain'].forEach(k => { if (typeof d[k] === 'number') d[k] = Math.round(d[k] / 8); }); }); db.v = 3; }
+function save() { db.v = 3; try { localStorage.setItem(KEY, JSON.stringify(db)); } catch (e) {} }
 const pad = n => String(n).padStart(2, '0');
 const dkey = (d = new Date()) => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
 const today = () => db.days[dkey()];
@@ -40,7 +42,7 @@ const PEN = (() => {
 document.querySelectorAll('.pen').forEach(p => p.innerHTML = PEN);
 
 // ---------- ① check-in ----------
-let score = { body: 5, brain: 5, mood: 5 };
+let score = { body: 5, brain: 6, mood: 5 };
 function prefillCheck() {
   const st = today();
   if (st) STATS.forEach(([k]) => score[k] = Math.max(1, Math.round(st[k] / PER_BOX[k])));
@@ -49,7 +51,7 @@ function renderCheck() {
   document.querySelectorAll('#s-check .q').forEach(q => {
     const k = q.dataset.k, name = STATS.find(s => s[0] === k)[1];
     q.innerHTML = `<div class="lbl">${ICON[k]}<span>${name}</span></div><div class="boxes" role="radiogroup" aria-label="${name}">` +
-      [...Array(10)].map((_, i) => `<button class="bx" role="radio" aria-checked="${i + 1 === score[k]}" aria-label="${i + 1} 分" data-v="${i + 1}" style="background:${i < score[k] ? STAT_COL[k] : '#fff'}"></button>`).join('') + '</div>';
+      [...Array(CAP[k])].map((_, i) => `<button class="bx" role="radio" aria-checked="${i + 1 === score[k]}" aria-label="${i + 1} 分" data-v="${i + 1}" style="background:${i < score[k] ? STAT_COL[k] : '#fff'}"></button>`).join('') + '</div>';
     q.querySelectorAll('.bx').forEach(b => b.onclick = () => { score[k] = +b.dataset.v; renderCheck(); });
   });
 }
@@ -69,7 +71,7 @@ function ranked() {
   const st = today(), h = new Date().getHours();
   const need = k => 1 - st[k] / CAP[k];
   const w = k => 0.2 + 2.5 * need(k) * need(k);
-  const norm = { body: 1, brain: 1, mood: CAP.body / CAP.mood };
+  const norm = { body: 1, brain: 1, mood: 1 };
   const out = [];
   for (const c of CARDS) {
     if (c.manualOnly) continue;
@@ -109,7 +111,7 @@ function scaled(c, w) {
 let batch = 0;
 function openDraw() { show('s-draw'); renderLedger(); renderHand(); }
 function bar(k, v) {
-  const n = 10, f = Math.round(v / CAP[k] * n);
+  const n = CAP[k], f = Math.round(v);
   return `<div class="bar">${ICON[k]}<span class="nm">${STATS.find(s => s[0] === k)[1]}</span><span class="segs">` +
     [...Array(n)].map((_, i) => `<span class="seg" style="background:${i < f ? STAT_COL[k] : '#fff'}"></span>`).join('') +
     `</span></div><div class="barnum">${v} / ${CAP[k]}</div>`;

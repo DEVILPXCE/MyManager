@@ -2,13 +2,14 @@
 :root{--ink:#3b2a1a;--paper:#fbf3e2;--line:#e8d6b4;--muted:#7a6650;--wood:#a8703f;--wood2:#8f5c31;--floor1:#4a2f1d;--floor2:#52351f;--hint:#f3dcb4;
  --body:#e4572e;--brain:#3a86c8;--mood:#e0457b}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-html,body{margin:0;height:100%;background:var(--ink);overscroll-behavior:none;overflow:hidden;touch-action:manipulation}
+html,body{margin:0;height:100%;background:repeating-conic-gradient(#4a2f1d 0 25%,#52351f 0 50%) 0 0/24px 24px;overscroll-behavior:none;overflow:hidden;touch-action:manipulation}
 body{position:fixed;inset:0}
 button,label,.bx,.day{touch-action:manipulation}
 body{font-family:Px,system-ui,sans-serif;color:var(--ink);-webkit-font-smoothing:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
 button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer}
 h2,p,ul{margin:0}
-#app{position:fixed;inset:0;max-width:480px;margin:0 auto;overflow:hidden;background:#5b3b25}
+/* iPhone 主屏幕模式下，inset:0 会在底部留一条空白；改用 100vh 铺满整个屏幕 */
+#app{position:fixed;top:0;left:0;right:0;height:100vh;max-width:480px;margin:0 auto;overflow:hidden;background:#5b3b25}
 .screen{position:absolute;inset:0;display:flex;flex-direction:column}
 .screen[hidden]{display:none}
 
