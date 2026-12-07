@@ -1,7 +1,7 @@
 // 精力账本 · app logic
 const KEY = 'jingli-ledger-v1';
-const CAP = { body: 80, brain: 80, mood: 20 };      // 每天上限（心情上限暂定 20）
-const PER_BOX = { body: 8, brain: 8, mood: 2 };     // 打分 1 格 = 多少点
+const CAP = { body: 80, brain: 80, mood: 10 };      // 每天上限（心情：打几格就是几点）
+const PER_BOX = { body: 8, brain: 8, mood: 1 };     // 打分 1 格 = 多少点
 const STATS = [['body', '体力'], ['brain', '脑力'], ['mood', '心情']];
 const STAT_COL = { body: '#e4572e', brain: '#3a86c8', mood: '#e0457b' };
 const CAT_COL = { work: '#f5b942', fun: '#f29bbd', move: '#5f9fe0', home: '#d2b083', rest: '#7cc46a' };
@@ -15,7 +15,9 @@ function load() {
   return { logs: [], days: {} };
 }
 let db = load();
-function save() { try { localStorage.setItem(KEY, JSON.stringify(db)); } catch (e) {} }
+// 旧版心情是 1 格 = 2 点，换算成新版 1 格 = 1 点
+if (!db.v) { Object.values(db.days).forEach(d => { if (typeof d.mood === 'number') d.mood = Math.round(d.mood / 2); }); db.v = 2; }
+function save() { db.v = 2; try { localStorage.setItem(KEY, JSON.stringify(db)); } catch (e) {} }
 const pad = n => String(n).padStart(2, '0');
 const dkey = (d = new Date()) => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
 const today = () => db.days[dkey()];
@@ -57,9 +59,10 @@ $('#btn-draw').onclick = () => {
 };
 
 // ---------- recommendation ----------
+// 做饭只在饭点附近推荐：中午 11–15 点（一两点做饭），傍晚 16–20 点（六七点做饭）
 function mealNote(h) {
-  if (h >= 11 && h < 14) return '一两点';
-  if (h >= 16 && h < 19) return '六七点';
+  if (h >= 11 && h < 15) return '一两点';
+  if (h >= 16 && h < 20) return '六七点';
   return null;
 }
 function ranked() {
@@ -79,7 +82,8 @@ function ranked() {
       if (c.d[k] < 0 && after <= CAP[k] * 0.1) s -= 40;   // 别把另一条扣见底
     }
     s -= w('mood') * c.gate * norm.mood * 0.4;       // 门槛本身也是成本
-    if (c.meal && mealNote(h)) s += 35;              // 饭点附近推做饭
+    if (c.meal && !mealNote(h)) continue;           // 不在饭点附近，不推做饭
+    if (c.meal) s += 35;                             // 饭点附近优先推做饭
     out.push({ c, s });
   }
   return out.sort((a, b) => b.s - a.s).map(x => x.c);
@@ -296,6 +300,17 @@ $('#import').onchange = async e => {
   } catch (err) { toast('这个文件读不了，换一个试试'); }
   e.target.value = '';
 };
+
+// ---------- 固定页面：禁止双击放大、双指缩放和整页拖动 ----------
+['gesturestart', 'gesturechange', 'gestureend'].forEach(t => document.addEventListener(t, e => e.preventDefault(), { passive: false }));
+document.addEventListener('dblclick', e => e.preventDefault(), { passive: false });
+let lastTap = { t: 0, x: 0, y: 0 };
+document.addEventListener('touchend', e => {
+  const p = e.changedTouches[0], now = Date.now();
+  if (now - lastTap.t < 350 && Math.hypot(p.clientX - lastTap.x, p.clientY - lastTap.y) < 25) e.preventDefault(); // 同一处快速点两下 = 双击放大，拦掉
+  lastTap = { t: now, x: p.clientX, y: p.clientY };
+}, { passive: false });
+document.addEventListener('touchmove', e => { if (!e.target.closest('.cal, #overlay-body')) e.preventDefault(); }, { passive: false });
 
 // ---------- start ----------
 window.addEventListener('resize', () => { if (!$('#s-draw').hidden) renderHand(); });
