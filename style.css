@@ -1,4 +1,4 @@
-@font-face{font-family:Px;src:url(fonts/fusion-pixel.woff2) format("woff2");font-display:block}
+@font-face{font-family:Px;src:url(fusion-pixel.woff2) format("woff2");font-display:block}
 :root{--ink:#3b2a1a;--paper:#fbf3e2;--line:#e8d6b4;--muted:#7a6650;--wood:#a8703f;--wood2:#8f5c31;--floor1:#4a2f1d;--floor2:#52351f;--hint:#f3dcb4;
  --body:#e4572e;--brain:#3a86c8;--mood:#e0457b}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
