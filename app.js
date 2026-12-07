@@ -93,6 +93,12 @@ function bubbleText() {
   return t;
 }
 
+// 用 transform 缩放卡面（Safari 对 CSS zoom 的点击区域计算有问题）
+function scaled(c, w) {
+  const k = w / 630, h = Math.round(880 * k);
+  return `<div class="sc" style="width:${w}px;height:${h}px"><div class="sci" style="transform:scale(${k})">${renderCard(c)}</div></div>`;
+}
+
 // ---------- ② draw ----------
 let batch = 0;
 function openDraw() { show('s-draw'); renderLedger(); renderHand(); }
@@ -132,8 +138,7 @@ function renderHand() {
     el.style.top = (i === 1 ? 4 : 14) + 'px';
     el.dataset.rot = rots[i];
     el.style.transform = `rotate(${rots[i]}deg)`;
-    el.innerHTML = renderCard(c);
-    el.firstElementChild.style.zoom = w / 630;
+    el.innerHTML = scaled(c, w);
     el.setAttribute('role', 'button');
     el.setAttribute('aria-label', `${c.name}，点开看大图`);
     drag(el, c);
@@ -210,18 +215,16 @@ function openOverlay(html) { $('#overlay-body').innerHTML = html; $('#overlay').
 function closeOverlay() { $('#overlay').hidden = true; }
 $('#overlay').addEventListener('click', e => { if (e.target.id === 'overlay') closeOverlay(); });
 function zoomCard(c) {
-  const w = Math.min(window.innerWidth - 48, 315);
-  openOverlay(`<div class="big">${renderCard(c)}</div><div class="ovbtns"><button class="btn" id="ov-pick">就选这张</button><button class="btn alt" id="ov-close">再看看</button></div>`);
-  $('#overlay-body .fc').style.zoom = w / 630;
+  const w = Math.floor(Math.min(window.innerWidth - 48, 315));
+  openOverlay(`<div class="big">${scaled(c, w)}</div><div class="ovbtns"><button class="btn" id="ov-pick">就选这张</button><button class="btn alt" id="ov-close">再看看</button></div>`);
   const st = today();
   if (c.gate > st.mood) { $('#ov-pick').disabled = true; $('#ov-pick').textContent = '心情不够启动'; }
   $('#ov-pick').onclick = () => choose(c);
   $('#ov-close').onclick = closeOverlay;
 }
 $('#manual').onclick = () => {
-  const w = Math.min((window.innerWidth - 60) / 3, 110);
-  openOverlay(`<p class="ovtitle">刚做了哪件事？</p><div class="pickgrid">${CARDS.map(c => `<button data-no="${c.no}" aria-label="${c.name}">${renderCard(c)}</button>`).join('')}</div><button class="btn alt sm" id="ov-close">关闭</button>`);
-  document.querySelectorAll('.pickgrid .fc').forEach(f => f.style.zoom = w / 630);
+  const w = Math.floor(Math.min((window.innerWidth - 60) / 3, 110));
+  openOverlay(`<p class="ovtitle">刚做了哪件事？</p><div class="pickgrid">${CARDS.map(c => `<button data-no="${c.no}" aria-label="${c.name}">${scaled(c, w)}</button>`).join('')}</div><button class="btn alt sm" id="ov-close">关闭</button>`);
   document.querySelectorAll('.pickgrid button').forEach(b => b.onclick = () => { const c = byNo[b.dataset.no]; manualLog(c); });
   $('#ov-close').onclick = closeOverlay;
 };

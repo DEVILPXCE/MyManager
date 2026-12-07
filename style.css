@@ -96,3 +96,7 @@ h2,p,ul{margin:0}
  padding:10px 14px;font-size:12px;display:flex;gap:14px;align-items:center;box-shadow:0 4px 0 var(--ink);max-width:92%}
 #toast[hidden]{display:none}
 #toast button{text-decoration:underline;color:#c0392b}
+
+/* scaled card: wrapper has the real on-screen size, so taps land where you see the card */
+.sc{position:relative;overflow:hidden;flex:none}
+.sci{position:absolute;left:0;top:0;width:630px;height:880px;transform-origin:0 0;pointer-events:none}
