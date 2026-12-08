@@ -56,7 +56,7 @@ h2,p,ul{margin:0}
 
 /* cards in hand */
 #cards{position:relative;width:100%;flex:1;min-height:0;touch-action:none}
-.cw{position:absolute;top:10px;filter:drop-shadow(5px 5px 0 rgba(0,0,0,.35));touch-action:none;transition:transform .18s}
+.cw{position:absolute;top:22px;filter:drop-shadow(5px 5px 0 rgba(0,0,0,.35));touch-action:none;transition:transform .22s ease-out;transform:var(--rest);transform-origin:50% 90%}
 .cw.dragging{transition:none;z-index:5}
 .cw .fc.card{position:relative}
 .bubble{background:var(--paper);border:4px solid var(--ink);padding:8px 10px;font-size:12px;line-height:16px;text-align:center;max-width:78%}
@@ -104,3 +104,8 @@ h2,p,ul{margin:0}
 /* scaled card: wrapper has the real on-screen size, so taps land where you see the card */
 .sc{position:relative;overflow:hidden;flex:none}
 .sci{position:absolute;left:0;top:0;width:630px;height:880px;transform-origin:0 0;pointer-events:none}
+
+#track{position:absolute;inset:0}
+#dots{display:flex;gap:6px;justify-content:center;margin:2px 0 8px}
+#dots i{width:8px;height:8px;background:#7a5a3e;border:2px solid var(--ink)}
+#dots i.on{background:#f5b942}

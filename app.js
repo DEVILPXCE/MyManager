@@ -76,7 +76,7 @@ function renderCheck() {
 }
 $('#btn-draw').onclick = () => {
   db.days[dkey()] = { body: score.body * PER_BOX.body, brain: score.brain * PER_BOX.brain, mood: score.mood * PER_BOX.mood, at: Date.now() };
-  save(); batch = 0; openDraw();
+  save(); resetHand(); openDraw();
 };
 
 // ---------- recommendation ----------
@@ -129,7 +129,6 @@ function scaled(c, w) {
 }
 
 // ---------- ② draw ----------
-let batch = 0;
 function openDraw() { show('s-draw'); renderLedger(); renderHand(); }
 function bar(k, v) {
   const n = CAP[k], f = Math.round(v);
@@ -144,55 +143,90 @@ function renderLedger() {
   const logs = db.logs.filter(l => l.day === dkey()).slice(-5).reverse();
   $('#today-logs').innerHTML = logs.length ? logs.map(l => { const c = byNo[l.no]; return c ? `<li><span class="sw" style="background:${CAT_COL[c.t]}"></span>${c.name}</li>` : ''; }).join('') : '<li>还没有</li>';
 }
+// ---------- 手里的牌：一排可左右滑动，往上拖到账本 = 选，往下扔 = 删掉这张 ----------
+const SHOW = 6;                 // 一次最多摆出几张
+let dismissed = new Set();      // 本轮被扔掉的卡
+let pos = 0;                    // 当前居中的是第几张
+function resetHand() { dismissed = new Set(); pos = 0; }
+let hand = [], cw = 150, gap = 14, padX = 0;
 function cardSize() {
   const box = $('#cards'), W = box.clientWidth, H = box.clientHeight;
-  let w = Math.min(150, (W - 36) / 3);
-  w = Math.min(w, (H - 16) * 630 / 880);
-  return Math.max(70, Math.floor(w));
+  let w = Math.min(150, (W - 36) / 3) * 1.5;   // 原来三张并排时的 1.5 倍
+  w = Math.min(w, (H - 34) * 630 / 880);
+  return Math.max(80, Math.floor(w));
 }
-function renderHand() {
-  const list = ranked(), box = $('#cards');
-  $('#bubble').innerHTML = bubbleText();
-  if (!list.length) { box.innerHTML = '<p class="empty">心情不够启动任何一张卡<br>先歇一歇吧</p>'; return; }
-  const pages = Math.ceil(list.length / 3);
-  const picks = list.slice((batch % pages) * 3, (batch % pages) * 3 + 3);
-  const w = cardSize(), W = box.clientWidth, gap = Math.max(6, (W - w * 3) / 4);
-  const rots = picks.length === 3 ? [-3, 0, 3] : picks.length === 2 ? [-2, 2] : [0];
-  const total = picks.length * w + (picks.length - 1) * gap, x0 = (W - total) / 2;
-  box.innerHTML = '';
-  picks.forEach((c, i) => {
-    const el = document.createElement('div');
-    el.className = 'cw';
-    el.style.left = (x0 + i * (w + gap)) + 'px';
-    el.style.top = (i === 1 ? 4 : 14) + 'px';
-    el.dataset.rot = rots[i];
-    el.style.transform = `rotate(${rots[i]}deg)`;
-    el.innerHTML = scaled(c, w);
-    el.setAttribute('role', 'button');
-    el.setAttribute('aria-label', `${c.name}，点开看大图`);
-    drag(el, c);
-    box.appendChild(el);
+function setTrack(x, animate) {
+  const t = $('#track'); if (!t) return;
+  t.style.transition = animate ? 'transform .22s ease-out' : 'none';
+  t.style.transform = `translateX(${x}px)`;
+}
+const slotX = i => -(i * (cw + gap));
+function goTo(i, animate = true) {
+  pos = Math.max(0, Math.min(hand.length - 1, i));
+  setTrack(slotX(pos), animate);
+  document.querySelectorAll('#dots i').forEach((d, k) => d.classList.toggle('on', k === pos));
+  fan();
+}
+// 像手里握着一把牌：离中间越远转得越多、位置越低，每张再带一点点自己的歪斜
+function fan() {
+  document.querySelectorAll('#track .cw').forEach((el, k) => {
+    const d = k - pos, jitter = ((+hand[k].no * 37) % 7 - 3) * 0.6;
+    const rot = Math.max(-14, Math.min(14, d * 6)) + jitter;
+    const ty = Math.min(3, Math.abs(d)) * 12;
+    el.dataset.rot = rot;
+    el.style.setProperty('--rest', `translateY(${ty}px) rotate(${rot}deg)`);
+    el.style.zIndex = String(10 - Math.abs(d));
   });
 }
-function nextBatch() { batch++; renderHand(); }
-$('#next').onclick = nextBatch;
+function renderHand() {
+  const box = $('#cards');
+  $('#bubble').innerHTML = bubbleText();
+  hand = ranked().filter(c => !dismissed.has(c.no)).slice(0, SHOW);
+  if (!hand.length) {
+    box.innerHTML = dismissed.size
+      ? '<p class="empty">这一轮都扔掉了<br><button class="linkish" id="refill">重新推荐</button></p>'
+      : '<p class="empty">心情不够启动任何一张卡<br>先歇一歇吧</p>';
+    $('#dots').innerHTML = '';
+    const r = $('#refill'); if (r) r.onclick = () => { resetHand(); renderHand(); };
+    return;
+  }
+  cw = cardSize(); gap = Math.round(cw * 0.1); padX = (box.clientWidth - cw) / 2;
+  box.innerHTML = '<div id="track"></div>';
+  const track = $('#track');
+  hand.forEach((c, i) => {
+    const el = document.createElement('div');
+    el.className = 'cw';
+    el.style.left = (padX + i * (cw + gap)) + 'px';
+    el.innerHTML = scaled(c, cw);
+    el.setAttribute('role', 'button');
+    el.setAttribute('aria-label', `${c.name}，点开看大图`);
+    gesture(el, c);
+    track.appendChild(el);
+  });
+  $('#dots').innerHTML = hand.map(() => '<i></i>').join('');
+  goTo(Math.min(pos, hand.length - 1), false);
+}
+function dismiss(c) { dismissed.add(c.no); renderHand(); }
+$('#next').onclick = () => goTo(pos + 1 < hand.length ? pos + 1 : 0);
 
-function drag(el, c) {
-  let sx, sy, dx = 0, dy = 0, on = false;
+// 一个手势：先判断是横着滑（翻看）还是竖着拖（选 / 扔）
+function gesture(el, c) {
+  let sx, sy, dx = 0, dy = 0, on = false, axis = null;
   const zone = $('#dropzone'), ledger = $('#ledger');
-  el.addEventListener('pointerdown', e => { on = true; sx = e.clientX; sy = e.clientY; dx = dy = 0; el.setPointerCapture(e.pointerId); el.classList.add('dragging'); });
+  el.addEventListener('pointerdown', e => { on = true; axis = null; sx = e.clientX; sy = e.clientY; dx = dy = 0; el.setPointerCapture(e.pointerId); });
   el.addEventListener('pointermove', e => {
     if (!on) return; dx = e.clientX - sx; dy = e.clientY - sy;
-    el.style.transform = `translate(${dx}px,${dy}px) rotate(${el.dataset.rot}deg)`;
-    zone.classList.toggle('hot', overLedger(el, ledger));
+    if (!axis && Math.hypot(dx, dy) > 8) { axis = Math.abs(dx) > Math.abs(dy) ? 'x' : 'y'; if (axis === 'y') el.classList.add('dragging'); }
+    if (axis === 'x') setTrack(slotX(pos) + dx, false);
+    if (axis === 'y') { el.style.transform = `translate(${dx * 0.4}px,${dy}px) rotate(${(+el.dataset.rot || 0) * 0.5}deg)`; zone.classList.toggle('hot', overLedger(el, ledger)); }
   });
   const end = () => {
     if (!on) return; on = false; el.classList.remove('dragging'); zone.classList.remove('hot');
-    const moved = Math.hypot(dx, dy);
-    if (moved < 8) { el.style.transform = `rotate(${el.dataset.rot}deg)`; zoomCard(c); return; }
+    if (!axis) { zoomCard(c); return; }
+    if (axis === 'x') { goTo(pos + (dx < -40 ? 1 : dx > 40 ? -1 : 0) + Math.trunc(-dx / (cw + gap) * 0.6)); return; }
     if (overLedger(el, ledger)) { choose(c); return; }
-    if (dy > 70) { el.style.transform = `translate(${dx}px,${dy + 400}px)`; setTimeout(nextBatch, 160); return; }
-    el.style.transform = `rotate(${el.dataset.rot}deg)`;
+    if (dy > 70) { el.style.transition = 'transform .18s ease-in, opacity .18s'; el.style.transform = `translate(${dx * 0.4}px,${dy + 400}px)`; el.style.opacity = '0'; setTimeout(() => dismiss(c), 170); return; }
+    el.style.transform = '';
   };
   el.addEventListener('pointerup', end);
   el.addEventListener('pointercancel', end);
@@ -202,13 +236,14 @@ function overLedger(el, ledger) {
   const cy = a.top + a.height * 0.35;
   return cy < b.bottom && cy > b.top;
 }
-
-// swipe down on empty floor → next batch
+// 在卡与卡之间的空地上左右滑，也能翻看
 (() => {
-  let sy = null;
-  const h = $('#hand');
-  h.addEventListener('pointerdown', e => { if (!e.target.closest('.cw')) sy = e.clientY; });
-  h.addEventListener('pointerup', e => { if (sy != null && e.clientY - sy > 60) nextBatch(); sy = null; });
+  let sx = null, dx = 0;
+  const box = $('#cards');
+  box.addEventListener('pointerdown', e => { if (e.target.closest('.cw') || !hand.length) return; sx = e.clientX; dx = 0; box.setPointerCapture(e.pointerId); });
+  box.addEventListener('pointermove', e => { if (sx == null) return; dx = e.clientX - sx; setTrack(slotX(pos) + dx, false); });
+  const end = () => { if (sx == null) return; sx = null; goTo(pos + (dx < -40 ? 1 : dx > 40 ? -1 : 0)); };
+  box.addEventListener('pointerup', end); box.addEventListener('pointercancel', end);
 })();
 
 // ---------- choosing / logging ----------
@@ -221,7 +256,7 @@ function choose(c) {
   const log = { ts: Date.now(), day: dkey(), no: c.no };
   db.logs.push(log); save();
   lastUndo = { prev, ts: log.ts };
-  closeOverlay(); batch = 0; renderLedger(); renderHand();
+  closeOverlay(); resetHand(); renderLedger(); renderHand();
   toast(`已记下「${c.name}」`, '撤销', undo);
 }
 function undo() {
