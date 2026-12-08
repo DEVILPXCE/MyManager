@@ -51,7 +51,7 @@ const CARD_DATA=[
  {no:'02',t:'work',cat:'工作学习',name:'自学',sub:'练技能 · 做项目',art:'book',gate:4,d:{body:-2,brain:-12,mood:5},fl:'“经验值获得中。”'},
  {no:'03',t:'fun',cat:'娱乐',name:'刷手机',sub:'看小猫小狗 · 看游戏 · 听相声',art:'phone',gate:0,d:{body:0,brain:-3,mood:1},fl:'“就看五分钟。”'},
  {no:'04',t:'move',cat:'运动',name:'室内健身',sub:'卷腹 · 哑铃 · 壶铃',art:'dumbbell',gate:2,d:{body:-8,brain:3,mood:2},fl:'“马甲线加载中。”',noLate:true},
- {no:'05',t:'move',cat:'运动',name:'户外散步',sub:'出门走一走 · 半小时',art:'tree',gate:5,d:{body:-5,brain:10,mood:2},fl:'“新鲜空气已送达。”',noLate:true},
+ {no:'05',t:'move',cat:'运动',name:'户外散步',sub:'出门走一走 · 半小时',art:'tree',gate:3,d:{body:-5,brain:10,mood:2},fl:'“新鲜空气已送达。”',noLate:true},
  {no:'06',t:'home',cat:'家务',name:'做好吃的',sub:'开小灶',art:'pot',gate:3,d:{body:-4,brain:-3,mood:3},fl:'“小心别晕碳。”',meal:true},
  {no:'07',t:'home',cat:'家务',name:'收拾厨房',sub:'洗碗 · 擦台面 · 收垃圾',art:'bowls',gate:3,d:{body:-3,brain:0,mood:1},fl:'“厨房亮晶晶。”'},
  {no:'08',t:'home',cat:'家务',name:'出门倒垃圾',sub:'最难的一步是开门',art:'bin',gate:5,d:{body:0,brain:0,mood:2},fl:'“千万别攒太久。”',noLate:true},

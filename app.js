@@ -95,14 +95,17 @@ function ranked() {
   for (const c of CARDS) {
     if (c.manualOnly) continue;
     if (c.gate > st.mood) continue;                 // 心情不够付门槛
-    if ((h >= 22 || h < 6) && c.noLate) continue;   // 晚上十点到早上六点不出门、不健身
+    if ((h >= 22 || h < 8) && c.noLate) continue;   // 晚上十点到早上八点不出门、不健身
+    if ((h >= 23 || h < 8) && (c.t === 'home' || c.t === 'work' || c.no === '15')) continue; // 晚间（23点–8点）不推：所有家务、工作学习、眯一会儿
     if (c.hours) { const [a, b] = c.hours; const on = a < b ? (h >= a && h < b) : (h >= a || h < b); if (!on) continue; } // 限时段的卡
     let s = 0;
     for (const [k] of STATS) {
       s += w(k) * c.d[k] * norm[k];
       const after = st[k] + (k === 'mood' ? c.d[k] - c.gate : c.d[k]);
+      if (after < 0) { s = null; break; }               // 会把某一项扣到 0 以下：不推
       if (c.d[k] < 0 && after <= CAP[k] * 0.1) s -= 40;   // 别把另一条扣见底
     }
+    if (s === null) continue;
     s -= w('mood') * c.gate * norm.mood * 0.4;       // 门槛本身也是成本
     if (c.meal && !mealNote(h)) continue;           // 不在饭点附近，不推做饭
     if (c.meal) s += 500;                            // 饭点附近优先推做饭
