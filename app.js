@@ -47,12 +47,31 @@ function prefillCheck() {
   const st = today();
   if (st) STATS.forEach(([k]) => score[k] = Math.max(1, Math.round(st[k] / PER_BOX[k])));
 }
+function paintBoxes(q, k) {
+  q.querySelectorAll('.bx').forEach((b, i) => {
+    b.style.background = i < score[k] ? STAT_COL[k] : '#fff';
+    b.setAttribute('aria-checked', String(i + 1 === score[k]));
+  });
+  const n = q.querySelector('.qnum'); if (n) n.textContent = `${score[k]} / ${CAP[k]}`;
+}
 function renderCheck() {
   document.querySelectorAll('#s-check .q').forEach(q => {
     const k = q.dataset.k, name = STATS.find(s => s[0] === k)[1];
-    q.innerHTML = `<div class="lbl">${ICON[k]}<span>${name}</span></div><div class="boxes" role="radiogroup" aria-label="${name}">` +
-      [...Array(CAP[k])].map((_, i) => `<button class="bx" role="radio" aria-checked="${i + 1 === score[k]}" aria-label="${i + 1} 分" data-v="${i + 1}" style="background:${i < score[k] ? STAT_COL[k] : '#fff'}"></button>`).join('') + '</div>';
-    q.querySelectorAll('.bx').forEach(b => b.onclick = () => { score[k] = +b.dataset.v; renderCheck(); });
+    q.innerHTML = `<div class="lbl">${ICON[k]}<span>${name}</span><span class="qnum"></span></div><div class="boxes" role="radiogroup" aria-label="${name}">` +
+      [...Array(CAP[k])].map((_, i) => `<button class="bx" role="radio" aria-label="${i + 1} 分" data-v="${i + 1}"></button>`).join('') + '</div>';
+    paintBoxes(q, k);
+    // 按住在格子上滑动，松手停在哪格就是几分（单点也照样可以）
+    const bar = q.querySelector('.boxes');
+    const pick = e => {
+      const r = bar.getBoundingClientRect();
+      const v = Math.min(CAP[k], Math.max(1, Math.ceil((e.clientX - r.left) / r.width * CAP[k])));
+      if (v !== score[k]) { score[k] = v; paintBoxes(q, k); }
+    };
+    bar.addEventListener('pointerdown', e => { bar.setPointerCapture(e.pointerId); bar.dataset.on = '1'; pick(e); });
+    bar.addEventListener('pointermove', e => { if (bar.dataset.on) pick(e); });
+    const stop = () => { delete bar.dataset.on; };
+    bar.addEventListener('pointerup', stop);
+    bar.addEventListener('pointercancel', stop);
   });
 }
 $('#btn-draw').onclick = () => {

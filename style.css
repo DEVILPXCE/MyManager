@@ -14,7 +14,7 @@ h2,p,ul{margin:0}
 .screen[hidden]{display:none}
 
 /* desk + ledger */
-.desk{position:relative;flex:0 0 auto;padding:calc(env(safe-area-inset-top) + 18px) 16px 34px;
+.desk{position:relative;flex:0 0 auto;padding:calc(env(safe-area-inset-top) + 156px) 16px 40px;
  background:repeating-linear-gradient(0deg,var(--wood) 0 34px,var(--wood2) 34px 36px),var(--wood)}
 .deskedge{flex:0 0 auto;height:18px;background:#6b4423;border-top:4px solid var(--ink);border-bottom:4px solid var(--ink)}
 .floor{position:relative;flex:1;min-height:0;background:repeating-conic-gradient(var(--floor1) 0 25%,var(--floor2) 0 50%) 0 0/24px 24px;
@@ -35,7 +35,8 @@ h2,p,ul{margin:0}
 /* check-in */
 .q{margin-top:12px}
 .q .lbl{display:flex;align-items:center;gap:6px;font-size:12px;margin-bottom:4px}
-.boxes{display:flex;gap:2px}
+.boxes{display:flex;gap:2px;touch-action:none;padding:6px 0;margin:-6px 0}
+.qnum{margin-left:auto;color:var(--muted)}
 .bx{flex:1 1 0;max-width:16px;height:22px;border:2px solid var(--ink);background:#fff}
 .btn{background:#f5b942;border:4px solid var(--ink);box-shadow:0 5px 0 var(--ink);padding:12px 22px;font-size:24px;line-height:24px}
 .btn:active{transform:translateY(4px);box-shadow:0 1px 0 var(--ink)}
