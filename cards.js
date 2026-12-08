@@ -61,13 +61,15 @@ const CARD_DATA=[
  {no:'12',t:'home',cat:'家务',name:'熨衣服',sub:'熨平 · 挂回衣柜',art:'iron',gate:3,d:{body:-3,brain:-1,mood:2},fl:'“平平整整，<br>像新的一样。”'},
  {no:'13',t:'rest',cat:'恢复',name:'洗个热水澡',sub:'今天要不要洗个大澡？',art:'shower',gate:0,d:{body:2,brain:2,mood:3},fl:'“喷点儿香水<br>就更好了。”'},
  {no:'14',t:'rest',cat:'恢复',name:'好好吃顿饭',sub:'',art:'pizza',gate:0,d:{body:3,brain:-1,mood:3},fl:'“小心又晕碳。”',hours:[6,21]},
- {no:'15',t:'rest',cat:'恢复',name:'眯一会儿',sub:'20 分钟就好',art:'moon2',gate:0,d:{body:2,brain:3,mood:2},fl:'“充电 20 分钟，<br>续航 2 小时。”'},
- {no:'16',t:'rest',cat:'恢复',name:'饮料时间',sub:'茶 · 咖啡',art:'coffee',gate:0,d:{body:0,brain:2,mood:1},fl:'“咖啡因已注入。”'},
+ {no:'15',t:'rest',cat:'恢复',name:'眯一会儿',sub:'20 分钟就好',art:'pillow',gate:0,d:{body:2,brain:3,mood:2},fl:'“充电 20 分钟，<br>续航 2 小时。”'},
+ {no:'16',t:'rest',cat:'恢复',name:'饮料时间',sub:'茶 · 咖啡',art:'coffee',gate:0,d:{body:0,brain:2,mood:1},fl:'“咖啡因已注入。”',hours:[6,22]},
  {no:'17',t:'fun',cat:'娱乐',name:'来点小酒',sub:'微醺',art:'wine',gate:0,d:{body:0,brain:-2,mood:3},fl:'“今晚不学了。”',hours:[19,5]},
  {no:'18',t:'rest',cat:'恢复',name:'睡够觉',sub:'七到九小时',art:'zzz',gate:0,d:{body:8,brain:8,mood:5},fl:'“存档完成。”',hours:[23,5],bedtime:true},
  {no:'19',t:'fun',cat:'娱乐',name:'Game Time',sub:'',art:'pad',gate:0,d:{body:-1,brain:-3,mood:4},fl:'“再玩亿会儿。”',hours:[6,22]},
 ];
 Object.assign(sprites,{
+ pillow:{rows:outline(['.ww..........ww.','wwwwwwwwwwwwwwww','whhwwwwwwwwwwwww','.whwwwwwwwwwwww.','.wwwwwwwwwwwwww.','..wwwwwccwwwww..','..wwwwccccwwww..','.wwwwwwwwwwwwww.','.wwwwwwwwwwwwww.','wwwwwwwwwwwwwwww','ssssssssssssssss','.ss..........ss.']),
+  pal:{o:INK,w:'#fffaf0',h:'#ffffff',c:'#d8d2e6',s:'#cfc6e0'},size:22},
  pad:{rows:outline(['..gggggggggggg..','.gggggggggggggg.','gggdggggggggyggg','ggdddggggggrgbgg','gggdggggggggpggg','gggggggggggggggg','ggggg......ggggg','.ggg........ggg.']),
   pal:{o:INK,g:'#6b5b73',d:INK,y:'#ffd54a',r:'#e0457b',b:'#5f9fe0',p:'#7cc46a'},size:22},
  washer:{rows:outline(['.wwwwwwwwwwwwww.','.w'+'ppppp'+'kk'+'ppppp'+'w.','.wwwwwwwwwwwwww.','.wwwwrrrrrrwwww.','.wwwrbbbbbbrwww.','.wwrbbllbbbbrww.','.wwrblbbbbbbrww.','.wwrbbbbbbbbrww.','.wwrbbbbbbbbrww.','.wwwrbbbbbbrwww.','.wwwwrrrrrrwwww.','.wwwwwwwwwwwwww.','.ff..........ff.']),
