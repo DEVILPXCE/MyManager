@@ -14,7 +14,7 @@ h2,p,ul{margin:0}
 .screen[hidden]{display:none}
 
 /* desk + ledger */
-.desk{position:relative;flex:0 0 auto;padding:calc(env(safe-area-inset-top) + 106px) 16px 40px;
+.desk{position:relative;flex:0 0 auto;padding:calc(env(safe-area-inset-top) + 56px) 16px 40px;
  background:repeating-linear-gradient(0deg,var(--wood) 0 34px,var(--wood2) 34px 36px),var(--wood)}
 .deskedge{flex:0 0 auto;height:18px;background:#6b4423;border-top:4px solid var(--ink);border-bottom:4px solid var(--ink)}
 .floor{position:relative;flex:1;min-height:0;background:repeating-conic-gradient(var(--floor1) 0 25%,var(--floor2) 0 50%) 0 0/24px 24px;
@@ -109,3 +109,5 @@ h2,p,ul{margin:0}
 #dots{display:flex;gap:6px;justify-content:center;margin:2px 0 8px}
 #dots i{width:8px;height:8px;background:#7a5a3e;border:2px solid var(--ink)}
 #dots i.on{background:#f5b942}
+
+#track.live .cw{transition:none}

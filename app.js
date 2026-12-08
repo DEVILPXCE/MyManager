@@ -151,7 +151,7 @@ function resetHand() { dismissed = new Set(); pos = 0; }
 let hand = [], cw = 150, gap = 14, padX = 0;
 function cardSize() {
   const box = $('#cards'), W = box.clientWidth, H = box.clientHeight;
-  let w = Math.min(150, (W - 36) / 3) * 1.5;   // 原来三张并排时的 1.5 倍
+  let w = W * 0.56;                             // 居中那张占屏宽一半多一点
   w = Math.min(w, (H - 34) * 630 / 880);
   return Math.max(80, Math.floor(w));
 }
@@ -161,21 +161,28 @@ function setTrack(x, animate) {
   t.style.transform = `translateX(${x}px)`;
 }
 const slotX = i => -(i * (cw + gap));
+// 手指按住左右拖时，牌的位置和扇形角度跟着手指实时变
+function liveScroll(dx) {
+  $('#track').classList.add('live');
+  setTrack(slotX(pos) + dx, false);
+  fan(pos - dx / (cw + gap));
+}
 function goTo(i, animate = true) {
+  const t = $('#track'); if (t) t.classList.remove('live');
   pos = Math.max(0, Math.min(hand.length - 1, i));
   setTrack(slotX(pos), animate);
   document.querySelectorAll('#dots i').forEach((d, k) => d.classList.toggle('on', k === pos));
-  fan();
+  fan(pos);
 }
 // 像手里握着一把牌：离中间越远转得越多、位置越低，每张再带一点点自己的歪斜
-function fan() {
+function fan(p) {
   document.querySelectorAll('#track .cw').forEach((el, k) => {
-    const d = k - pos, jitter = ((+hand[k].no * 37) % 7 - 3) * 0.6;
+    const d = k - p, jitter = ((+hand[k].no * 37) % 7 - 3) * 0.6;
     const rot = Math.max(-14, Math.min(14, d * 6)) + jitter;
     const ty = Math.min(3, Math.abs(d)) * 12;
+    el.style.zIndex = String(100 - Math.round(Math.abs(d) * 10));
     el.dataset.rot = rot;
     el.style.setProperty('--rest', `translateY(${ty}px) rotate(${rot}deg)`);
-    el.style.zIndex = String(10 - Math.abs(d));
   });
 }
 function renderHand() {
@@ -217,7 +224,7 @@ function gesture(el, c) {
   el.addEventListener('pointermove', e => {
     if (!on) return; dx = e.clientX - sx; dy = e.clientY - sy;
     if (!axis && Math.hypot(dx, dy) > 8) { axis = Math.abs(dx) > Math.abs(dy) ? 'x' : 'y'; if (axis === 'y') el.classList.add('dragging'); }
-    if (axis === 'x') setTrack(slotX(pos) + dx, false);
+    if (axis === 'x') liveScroll(dx);
     if (axis === 'y') { el.style.transform = `translate(${dx * 0.4}px,${dy}px) rotate(${(+el.dataset.rot || 0) * 0.5}deg)`; zone.classList.toggle('hot', overLedger(el, ledger)); }
   });
   const end = () => {
@@ -241,7 +248,7 @@ function overLedger(el, ledger) {
   let sx = null, dx = 0;
   const box = $('#cards');
   box.addEventListener('pointerdown', e => { if (e.target.closest('.cw') || !hand.length) return; sx = e.clientX; dx = 0; box.setPointerCapture(e.pointerId); });
-  box.addEventListener('pointermove', e => { if (sx == null) return; dx = e.clientX - sx; setTrack(slotX(pos) + dx, false); });
+  box.addEventListener('pointermove', e => { if (sx == null) return; dx = e.clientX - sx; liveScroll(dx); });
   const end = () => { if (sx == null) return; sx = null; goTo(pos + (dx < -40 ? 1 : dx > 40 ? -1 : 0)); };
   box.addEventListener('pointerup', end); box.addEventListener('pointercancel', end);
 })();
