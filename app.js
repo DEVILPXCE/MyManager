@@ -152,7 +152,7 @@ let hand = [], cw = 150, gap = 14, padX = 0;
 function cardSize() {
   const box = $('#cards'), W = box.clientWidth, H = box.clientHeight;
   let w = W * 0.56;                             // 居中那张占屏宽一半多一点
-  w = Math.min(w, (H - 34) * 630 / 880);
+  w = Math.min(w, (H - 22 - 40) * 630 / 880);   // 留出顶部间距和两侧牌往下垂的空间，保证整张牌在框里
   return Math.max(80, Math.floor(w));
 }
 function setTrack(x, animate) {

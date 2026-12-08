@@ -66,8 +66,11 @@ const CARD_DATA=[
  {no:'17',t:'fun',cat:'娱乐',name:'来点小酒',sub:'微醺',art:'wine',gate:0,d:{body:0,brain:-2,mood:3},fl:'“今晚不学了。”',hours:[19,5]},
  {no:'18',t:'rest',cat:'恢复',name:'睡够觉',sub:'七到九小时',art:'zzz',gate:0,d:{body:8,brain:8,mood:5},fl:'“存档完成。”',hours:[23,5],bedtime:true},
  {no:'19',t:'fun',cat:'娱乐',name:'Game Time',sub:'',art:'pad',gate:0,d:{body:-1,brain:-3,mood:4},fl:'“再玩亿会儿。”',hours:[6,22]},
+ {no:'20',t:'fun',cat:'娱乐',name:'看书',sub:'一些新的体验',art:'novel',gate:3,d:{body:0,brain:-3,mood:2},fl:'“睡前需执行严格的<br>文学边境管制。”'},
 ];
 Object.assign(sprites,{
+ novel:{rows:outline(['..cccccccccc....','..cCCCCCCCCcp...','..cCyyyyyyCcp...','..cCyyyyyyCcp...','..cCCCCCCCCcp...','..cCCCCCCCCcp...','..cCCCCCCCCcp...','..cCCCCCCCCcp...','..cCCCCCCCCcp...','..cCCCCCCCCcp...','..ccccccccccp...','................','.....r..........']),
+  pal:{o:INK,c:'#2f6fb5',C:'#4a90c2',y:'#ffd54a',p:'#fff3d6',r:'#c0392b'},size:17},
  pillow:{rows:outline(['.ww..........ww.','wwwwwwwwwwwwwwww','whhwwwwwwwwwwwww','.whwwwwwwwwwwww.','.wwwwwwwwwwwwww.','..wwwwwccwwwww..','..wwwwccccwwww..','.wwwwwwwwwwwwww.','.wwwwwwwwwwwwww.','wwwwwwwwwwwwwwww','ssssssssssssssss','.ss..........ss.']),
   pal:{o:INK,w:'#fffaf0',h:'#ffffff',c:'#d8d2e6',s:'#cfc6e0'},size:22},
  pad:{rows:outline(['..gggggggggggg..','.gggggggggggggg.','gggdggggggggyggg','ggdddggggggrgbgg','gggdggggggggpggg','gggggggggggggggg','ggggg......ggggg','.ggg........ggg.']),
