@@ -144,7 +144,7 @@ function renderLedger() {
   $('#today-logs').innerHTML = logs.length ? logs.map(l => { const c = byNo[l.no]; return c ? `<li><span class="sw" style="background:${CAT_COL[c.t]}"></span>${c.name}</li>` : ''; }).join('') : '<li>还没有</li>';
 }
 // ---------- 手里的牌：一排可左右滑动，往上拖到账本 = 选，往下扔 = 删掉这张 ----------
-const SHOW = 6;                 // 一次最多摆出几张
+const SHOW = Infinity;          // 所有符合条件的推荐都摆出来
 let dismissed = new Set();      // 本轮被扔掉的卡
 let pos = 0;                    // 当前居中的是第几张
 function resetHand() { dismissed = new Set(); pos = 0; }
@@ -214,7 +214,6 @@ function renderHand() {
   goTo(Math.min(pos, hand.length - 1), false);
 }
 function dismiss(c) { dismissed.add(c.no); renderHand(); }
-$('#next').onclick = () => goTo(pos + 1 < hand.length ? pos + 1 : 0);
 
 // 一个手势：先判断是横着滑（翻看）还是竖着拖（选 / 扔）
 function gesture(el, c) {
