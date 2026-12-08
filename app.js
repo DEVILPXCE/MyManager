@@ -317,10 +317,9 @@ document.addEventListener('touchend', e => {
 document.addEventListener('touchmove', e => { if (!e.target.closest('.cal, #overlay-body')) e.preventDefault(); }, { passive: false });
 
 // ---------- 屏幕高度：主屏幕模式下用整块屏幕的高度 ----------
+// 主屏幕模式用黑色状态栏（不再透明叠在页面上），可视区域高度就是 innerHeight
 function fitHeight() {
-  const portrait = window.innerHeight >= window.innerWidth;
-  const h = (navigator.standalone && portrait) ? Math.max(screen.height, window.innerHeight) : window.innerHeight;
-  document.documentElement.style.setProperty('--app-h', h + 'px');
+  document.documentElement.style.setProperty('--app-h', window.innerHeight + 'px');
 }
 fitHeight();
 window.addEventListener('resize', fitHeight);
