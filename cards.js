@@ -1,7 +1,7 @@
 // 精力卡牌：像素图、卡面和数据
 
 const R=(c,n)=>c.repeat(n);
-function outline(rows,skip=''){const h=rows.length+2,w=16+2;const g=[R('.',w),...rows.map(r=>'.'+r.padEnd(16,'.').slice(0,16)+'.'),R('.',w)].map(r=>[...r]);
+function outline(rows,skip=''){const W=Math.max(16,...rows.map(r=>r.length)),h=rows.length+2,w=W+2;const g=[R('.',w),...rows.map(r=>'.'+r.padEnd(W,'.').slice(0,W)+'.'),R('.',w)].map(r=>[...r]);
  const o=g.map(r=>r.slice());for(let y=0;y<h;y++)for(let x=0;x<w;x++)if(g[y][x]==='.'){for(const[dx,dy]of[[1,0],[-1,0],[0,1],[0,-1]]){const c=g[y+dy]?.[x+dx];if(c&&c!=='.'&&!skip.includes(c)){o[y][x]='o';break}}}return o.map(r=>r.join(''))}
 function crop(rows){const filled=r=>/[^.]/.test(r);while(rows.length&&!filled(rows[0]))rows=rows.slice(1);while(rows.length&&!filled(rows[rows.length-1]))rows=rows.slice(0,-1);const w=Math.max(...rows.map(r=>r.length));rows=rows.map(r=>r.padEnd(w,'.'));let a=w,b=0;rows.forEach(r=>{const i=r.search(/[^.]/);if(i>=0){a=Math.min(a,i);b=Math.max(b,r.length-[...r].reverse().join('').search(/[^.]/))}});return rows.map(r=>r.slice(a,b))}
 function px(rows,pal,size){rows=crop(rows);const h=rows.length,w=rows[0].length;let s=`<svg width="${w*size}" height="${h*size}" viewBox="0 0 ${w} ${h}" shape-rendering="crispEdges" style="display:block">`;
@@ -60,12 +60,12 @@ const CARD_DATA=[
  {no:'11',t:'home',cat:'家务',name:'晾衣服',sub:'取出来挂上架',art:'hanger',gate:3,d:{body:-1,brain:0,mood:1},fl:'“收获时间。”'},
  {no:'12',t:'home',cat:'家务',name:'熨衣服',sub:'熨平 · 挂回衣柜',art:'iron',gate:3,d:{body:-3,brain:-1,mood:2},fl:'“平平整整，<br>像新的一样。”'},
  {no:'13',t:'rest',cat:'恢复',name:'洗个热水澡',sub:'今天要不要洗个大澡？',art:'shower',gate:0,d:{body:2,brain:2,mood:3},fl:'“喷点儿香水<br>就更好了。”'},
- {no:'14',t:'rest',cat:'恢复',name:'好好吃顿饭',sub:'',art:'pizza',gate:0,d:{body:3,brain:-1,mood:3},fl:'“小心又晕碳。”'},
+ {no:'14',t:'rest',cat:'恢复',name:'好好吃顿饭',sub:'',art:'pizza',gate:0,d:{body:3,brain:-1,mood:3},fl:'“小心又晕碳。”',hours:[6,21]},
  {no:'15',t:'rest',cat:'恢复',name:'眯一会儿',sub:'20 分钟就好',art:'moon2',gate:0,d:{body:2,brain:3,mood:2},fl:'“充电 20 分钟，<br>续航 2 小时。”'},
  {no:'16',t:'rest',cat:'恢复',name:'饮料时间',sub:'茶 · 咖啡',art:'coffee',gate:0,d:{body:0,brain:2,mood:1},fl:'“咖啡因已注入。”'},
  {no:'17',t:'fun',cat:'娱乐',name:'来点小酒',sub:'微醺',art:'wine',gate:0,d:{body:0,brain:-2,mood:3},fl:'“今晚不学了。”',hours:[19,5]},
  {no:'18',t:'rest',cat:'恢复',name:'睡够觉',sub:'七到九小时',art:'zzz',gate:0,d:{body:8,brain:8,mood:5},fl:'“存档完成。”',hours:[23,5],bedtime:true},
- {no:'19',t:'fun',cat:'娱乐',name:'Game Time',sub:'',art:'pad',gate:0,d:{body:-1,brain:-3,mood:4},fl:'“再玩亿会儿。”'},
+ {no:'19',t:'fun',cat:'娱乐',name:'Game Time',sub:'',art:'pad',gate:0,d:{body:-1,brain:-3,mood:4},fl:'“再玩亿会儿。”',hours:[6,22]},
 ];
 Object.assign(sprites,{
  pad:{rows:outline(['..gggggggggggg..','.gggggggggggggg.','gggdggggggggyggg','ggdddggggggrgbgg','gggdggggggggpggg','gggggggggggggggg','ggggg......ggggg','.ggg........ggg.']),
@@ -80,8 +80,8 @@ Object.assign(sprites,{
   pal:{o:INK,p:'#8a8f99',h:'#b8bcc4',d:INK,w:'#4a90c2'},size:22},
  pizza:{rows:outline(['..cccccccccccc..','.cccccccccccccc.','.kkkkkkkkkkkkkk.','..yyyyyyyyyyyY..','..yrryyyyyrryY..','...rryyyyyrrY...','...yyyyyyyyyY...','....yyyrryyY....','....yyyrryyY....','.....yyyyyY.....','.....yyyyyY.....','......yyyY......','......yyyY......','.......yY.......']),
   pal:{o:INK,c:'#e8b45f',k:'#b5762e',y:'#ffd54a',Y:'#f0b830',r:'#c0392b'},size:20},
- moon2:{rows:outline(['.....yyyyy......','...yyycyyyyy....','..yyyyyyyyYYY...','.yyyyyyyYY......','.ycyyyyY........','yyyyyyY.........','yyyyyY..........','yyyyyY..........','yyyyyyY.........','.ycyyyyY........','.yyyyyyyYY......','..yyyyyyyyYYY...','...yyycyyyyy....','.....yyyyy......']),
-  pal:{o:INK,y:'#ffe066',Y:'#f0b830',c:'#e8c040'},size:20},
+ moon2:{rows:outline((()=>{const N=28,R=[];for(let y=0;y<N;y++){let s='';for(let x=0;x<N;x++){const d1=Math.hypot(x+.5-14,y+.5-14),d2=Math.hypot(x+.5-18.9,y+.5-9.1);s+=d1<=13.3&&d2>9.45?(d2<11.6?'Y':'y'):'.'}R.push(s)}return R})()),
+  pal:{o:INK,y:'#ffe066',Y:'#f0b830'},size:11},
  coffee:{rows:outline(['.....s...s......','......s...s.....','.....s...s......','................','..wwwwwwwwww....','..wccccccccw....','..wwwwwwwwwwhh..','..wwwwwwwwww..h.','..wwwwwwwwww..h.','...wwwwwwww.hh..','....wwwwww......','.pppppppppppp...'],'s'),
   pal:{o:INK,w:'#ffffff',c:'#6b4423',h:'#ffffff',s:'#ffffff',p:'#e2e2e2'},size:20},
  wine:{rows:outline(['...gggggggggg...','...gaaaaaaaag...','...grrrrrrrrg...','...grrrrrrrrg...','....grrrrrrg....','.....grrrrg.....','......gggg......','.......gg.......','.......gg.......','.......gg.......','.....gggggg.....']),
