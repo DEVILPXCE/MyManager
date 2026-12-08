@@ -47,14 +47,14 @@ const THEMES={
 // noLate: 晚上 10 点以后不推荐；manualOnly: 不出现在推荐里，只能手动记
 // hours: [开始, 结束] 只在这个时间段推荐（可跨午夜）；bedtime: 到点了排第一
 const CARD_DATA=[
- {no:'01',t:'work',cat:'工作学习',name:'工作',sub:'与一些烦人的 social',art:'head',gate:0,d:{body:-3,brain:-10,mood:-8},fl:'“今天也活下来了。”',manualOnly:true},
- {no:'02',t:'work',cat:'工作学习',name:'自学',sub:'练技能 · 做项目',art:'book',gate:4,d:{body:-2,brain:-12,mood:5},fl:'“经验值获得中。”'},
+ {no:'01',t:'work',cat:'工作学习',name:'工作',sub:'与一些烦人的 social',art:'head',gate:0,d:{body:-3,brain:-10,mood:-6},fl:'“今天也活下来了。”',manualOnly:true},
+ {no:'02',t:'work',cat:'工作学习',name:'自学',sub:'练技能 · 做项目',art:'book',gate:4,d:{body:-2,brain:-8,mood:5},fl:'“经验值获得中。”'},
  {no:'03',t:'fun',cat:'娱乐',name:'刷手机',sub:'看小猫小狗 · 看游戏 · 听相声',art:'phone',gate:0,d:{body:0,brain:-3,mood:1},fl:'“就看五分钟。”'},
  {no:'04',t:'move',cat:'运动',name:'室内健身',sub:'卷腹 · 哑铃 · 壶铃',art:'dumbbell',gate:2,d:{body:-8,brain:3,mood:2},fl:'“马甲线加载中。”',noLate:true},
- {no:'05',t:'move',cat:'运动',name:'户外散步',sub:'出门走一走 · 半小时',art:'tree',gate:3,d:{body:-5,brain:10,mood:2},fl:'“新鲜空气已送达。”',noLate:true},
+ {no:'05',t:'move',cat:'运动',name:'悠闲散步',sub:'脑子放空，慢慢走半小时',art:'tree',gate:4,d:{body:-4,brain:10,mood:2},fl:'“新鲜空气已送达。”',noLate:true},
  {no:'06',t:'home',cat:'家务',name:'做好吃的',sub:'开小灶',art:'pot',gate:3,d:{body:-4,brain:-3,mood:3},fl:'“小心别晕碳。”',meal:true},
  {no:'07',t:'home',cat:'家务',name:'收拾厨房',sub:'洗碗 · 擦台面 · 收垃圾',art:'bowls',gate:3,d:{body:-3,brain:0,mood:1},fl:'“厨房亮晶晶。”'},
- {no:'08',t:'home',cat:'家务',name:'出门倒垃圾',sub:'最难的一步是开门',art:'bin',gate:5,d:{body:0,brain:0,mood:2},fl:'“千万别攒太久。”',noLate:true},
+ {no:'08',t:'home',cat:'家务',name:'出门倒垃圾',sub:'最难的一步是开门',art:'bin',gate:4,d:{body:0,brain:0,mood:2},fl:'“千万别攒太久。”',noLate:true},
  {no:'09',t:'home',cat:'家务',name:'吸地',sub:'客厅 · 厨房',art:'broom',gate:0,d:{body:-1,brain:0,mood:1},fl:'“顺手的事。”'},
  {no:'10',t:'home',cat:'家务',name:'滚筒启动',sub:'把脏衣服塞进去',art:'washer',gate:4,d:{body:-1,brain:-1,mood:1},fl:'“脏衣服退散。”'},
  {no:'11',t:'home',cat:'家务',name:'晾衣服',sub:'取出来挂上架',art:'hanger',gate:3,d:{body:-1,brain:0,mood:1},fl:'“收获时间。”'},
@@ -67,8 +67,14 @@ const CARD_DATA=[
  {no:'18',t:'rest',cat:'恢复',name:'睡够觉',sub:'七到九小时',art:'zzz',gate:0,d:{body:8,brain:8,mood:5},fl:'“存档完成。”',hours:[23,5],bedtime:true},
  {no:'19',t:'fun',cat:'娱乐',name:'Game Time',sub:'',art:'pad',gate:0,d:{body:-1,brain:-3,mood:4},fl:'“再玩亿会儿。”',hours:[6,22]},
  {no:'20',t:'fun',cat:'娱乐',name:'看书',sub:'一些新的体验',art:'novel',gate:3,d:{body:0,brain:-3,mood:2},fl:'“睡前需执行严格的<br>文学边境管制。”'},
+ {no:'21',t:'work',cat:'工作学习',name:'Outlaws',sub:'梦想完成时',art:'sword',gate:3,d:{body:-1,brain:-5,mood:5},fl:'“今天也给沈砚<br>铺了一段路。”'},
+ {no:'22',t:'home',cat:'家务',name:'去采购',sub:'逛逛超市',art:'bag',gate:4,d:{body:-3,brain:1,mood:2},fl:'“顺手买了点儿零食。”',noLate:true},
 ];
 Object.assign(sprites,{
+ bag:{rows:['......oooooo......','.....ohhhhhho.....','....ohhoooohho....','....ohoeeeeoho....','...oohoeeeeohoo...','..oooooooooooooo..','..opllppppppppdo..','..oplpppppppppdo..','..opppyyppyyppdo..','..oppyyyyyyyypdo..','..oppyyyyyyyypdo..','..opppyyyyyyppdo..','..oppppyyyypppdo..','..opppppyyppppdo..','..opppppppppppdo..','..opppppppppppdo..','..oddddddddddddo..','..oooooooooooooo..'],
+  pal:{o:INK,h:'#8b5a2b',p:'#e9b872',l:'#f6dcae',d:'#c4904a',y:'#e0457b'},size:16},
+ sword:{rows:outline(['..............bb','.............bwd','............bwd.','...........bwd..','..........bwd...','.........bwd....','........bwd.....','..gg...bwd......','..ggg.bwd.......','...ggggd........','....gggg........','....hhggg.......','...hh..ggg......','..hh....gg......','.pp.............','.pp.............']),
+  pal:{o:INK,b:'#9aa7b8',w:'#eef3f8',d:'#5d6b80',g:'#e0a63a',h:'#6b3a22',p:'#c9862a'},size:13},
  novel:{rows:outline(['..cccccccccc....','..cCCCCCCCCcp...','..cCyyyyyyCcp...','..cCyyyyyyCcp...','..cCCCCCCCCcp...','..cCCCCCCCCcp...','..cCCCCCCCCcp...','..cCCCCCCCCcp...','..cCCCCCCCCcp...','..cCCCCCCCCcp...','..ccccccccccp...','................','.....r..........']),
   pal:{o:INK,c:'#2f6fb5',C:'#4a90c2',y:'#ffd54a',p:'#fff3d6',r:'#c0392b'},size:17},
  pillow:{rows:outline(['.ww..........ww.','wwwwwwwwwwwwwwww','whhwwwwwwwwwwwww','.whwwwwwwwwwwww.','.wwwwwwwwwwwwww.','..wwwwwccwwwww..','..wwwwccccwwww..','.wwwwwwwwwwwwww.','.wwwwwwwwwwwwww.','wwwwwwwwwwwwwwww','ssssssssssssssss','.ss..........ss.']),
@@ -103,11 +109,11 @@ function blocks([v,n,h,k]){if(k==='z')return '<span style="opacity:.5">—</span
  for(let i=0;i<h&&shown<MAX;i++,shown++)s+=`<span class="b" style="background:repeating-linear-gradient(45deg,${c} 0 3px,transparent 3px 6px)"></span>`;
  if(n+h>MAX)s+=`<span class="more" style="color:${c}">▸</span>`;return s}
 const valCol=k=>k==='m'?COL.m:k==='p'?COL.p:'#8a7a6a';
-const renderCard=c=>{const T=THEMES[c.t],S=sprites[c.art];
+const renderCard=c=>{const T=THEMES[c.t],S=sprites[c.art]||{};
  const gate=c.gate?`<div class="lock" style="color:#ffd54a">${ICON.lock}<span>启动门槛 · 心情 -${c.gate}</span></div>`:'';
  const rows=[['body','体力'],['brain','脑力'],['mood','心情']].map(([ic,l],i)=>`<div class="row"><span class="ic">${ICON[ic]}</span><span class="lbl">${l}</span><span class="blocks">${blocks(c.s[i])}</span><span class="val" style="color:${valCol(c.s[i][3])}">${c.s[i][0]}</span></div>`).join('');
  return `<div class="card fc"><div class="inner" style="background:${T.deep}"></div><div class="face" style="background:${T.bg}">
  <div class="top"><span class="tag">${c.cat}</span><span class="no" style="color:${T.txt}">No.${c.no}</span></div>
- <h1>${c.name}</h1><div class="sub" style="color:${T.txt}">${c.sub||'&nbsp;'}</div>
- <div class="art" style="background:repeating-conic-gradient(${T.a} 0 25%, ${T.b} 0 50%) 0 0/24px 24px;position:relative">${px(S.rows,S.pal,S.size)}</div>
+ <h1${/^[\x20-\x7e]+$/.test(c.name)?' style="text-shadow:4px 0 0 currentColor"':''}>${c.name}</h1><div class="sub" style="color:${T.txt}">${c.sub||'&nbsp;'}</div>
+ <div class="art" style="background:repeating-conic-gradient(${T.a} 0 25%, ${T.b} 0 50%) 0 0/24px 24px;position:relative">${c.img?`<img src="${c.img}" alt="" style="height:86%;image-rendering:pixelated;display:block">`:px(S.rows,S.pal,S.size)}</div>
  ${gate}<div class="stats">${rows}</div><div class="flavor" style="color:${T.txt}">${c.fl}</div></div></div>`};
